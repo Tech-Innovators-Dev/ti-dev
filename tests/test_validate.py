@@ -21,6 +21,7 @@ class Base(unittest.TestCase):
         self.template = load("templates/manifest.template.toml")
         self.filled = load("tests/fixtures/manifest.filled.toml")
         self.registry = load("core/rules/registry.toml")
+        self.questions = load("core/questions.toml")
 
     def assertHas(self, errors, fragment):
         self.assertTrue(any(fragment in e for e in errors), f"{fragment!r} not in {errors}")
@@ -35,6 +36,9 @@ class ShippedFiles(Base):
 
     def test_registry_passes(self):
         self.assertEqual(validate.check_registry(self.registry, ROOT), [])
+
+    def test_questions_pass(self):
+        self.assertEqual(validate.check_questions(self.questions, self.rules, ROOT), [])
 
     def test_filled_manifest_passes(self):
         self.assertEqual(validate.check_manifest(self.filled, self.rules), [])
@@ -296,6 +300,198 @@ class RegistryChecks(Base):
         self.assertEqual(errors, [])
 
 
+class QuestionChecks(Base):
+    def q(self, bank, qid):
+        return next(q for q in bank["question"] if q["id"] == qid)
+
+    def test_failures(self):
+        def options(*values):
+            return [{"value": v, "label": f"option {n}"} for n, v in enumerate(values)]
+
+        def duplicate_id(b, r):
+            b["question"].append(copy.deepcopy(self.q(b, "owner-name")))
+
+        def non_kebab(b, r):
+            self.q(b, "owner-name")["id"] = "Owner_Name"
+
+        def unknown_field(b, r):
+            self.q(b, "owner-name")["colour"] = "red"
+
+        def empty_prompt(b, r):
+            self.q(b, "owner-name")["prompt"] = " "
+
+        def list_id(b, r):
+            self.q(b, "owner-name")["id"] = ["owner-name"]
+
+        def list_key(b, r):
+            self.q(b, "owner-name")["key"] = ["owner.name"]
+
+        def unknown_key(b, r):
+            self.q(b, "owner-name")["key"] = "owner.nickname"
+
+        def key_not_ask(b, r):
+            self.q(b, "owner-name")["key"] = "env_prefix"
+
+        def option_wrong_type(b, r):
+            self.q(b, "module-roster")["options"][0]["value"] = "no"
+
+        def option_not_in_choices(b, r):
+            self.rule(r, "owner.title")["choices"] = ["Owner", "Lead"]
+            q = self.q(b, "owner-title")
+            del q["free"]
+            q["options"], q["recommended"] = options("Owner", "Boss"), "Owner"
+
+        def recommended_not_an_option(b, r):
+            self.q(b, "module-roster")["recommended"] = 0
+
+        def missing_recommended(b, r):
+            del self.q(b, "module-roster")["recommended"]
+
+        def one_option(b, r):
+            self.q(b, "module-roster")["options"] = options(False)
+
+        def five_options(b, r):
+            q = self.q(b, "owner-title")
+            del q["free"]
+            q["options"], q["recommended"] = options("a", "b", "c", "d", "e"), "a"
+
+        def boolean_without_yes(b, r):
+            self.q(b, "module-roster")["options"] = [{"value": False, "label": "No"}, {"value": False, "label": "Never"}]
+
+        def duplicate_option(b, r):
+            q = self.q(b, "owner-title")
+            del q["free"]
+            q["options"], q["recommended"] = options("a", "a"), "a"
+
+        def option_without_label(b, r):
+            del self.q(b, "module-roster")["options"][0]["label"]
+
+        def option_without_value(b, r):
+            del self.q(b, "module-roster")["options"][0]["value"]
+
+        def option_unknown_field(b, r):
+            self.q(b, "module-roster")["options"][0]["hint"] = "x"
+
+        def options_not_tables(b, r):
+            self.q(b, "module-roster")["options"] = [False, True]
+
+        def free_and_options(b, r):
+            self.q(b, "module-roster")["free"] = True
+
+        def neither_free_nor_options(b, r):
+            del self.q(b, "owner-name")["free"]
+
+        def free_false(b, r):
+            self.q(b, "owner-name")["free"] = False
+
+        def free_recommended_wrong_type(b, r):
+            self.q(b, "outward-channels")["recommended"] = "none"
+
+        def requires_not_condition(b, r):
+            self.q(b, "lanes")["requires"] = ["modules.roster"]
+
+        def requires_bad_literal(b, r):
+            self.q(b, "lanes")["requires"] = ["modules.roster = yess"]
+
+        def requires_unknown_path(b, r):
+            self.q(b, "lanes")["requires"] = ["modules.magic = true"]
+
+        def requires_wrong_type(b, r):
+            self.q(b, "lanes")["requires"] = ["modules.roster = 1"]
+
+        def requires_later_question(b, r):
+            self.q(b, "owner-name")["requires"] = ["modules.roster = true"]
+
+        def requires_not_list(b, r):
+            self.q(b, "lanes")["requires"] = "modules.roster = true"
+
+        def empty_detect(b, r):
+            self.q(b, "owner-timezone")["detect"] = ""
+
+        def missing_rationale(b, r):
+            self.q(b, "owner-name")["rationale"] = "docs/rationale/99-nothing.md"
+
+        def rationale_traversal(b, r):
+            self.q(b, "owner-name")["rationale"] = "docs/rationale/../../README.md"
+
+        def uncovered_key(b, r):
+            b["question"] = [q for q in b["question"] if q["id"] != "owner-title"]
+
+        def asked_and_not_asked(b, r):
+            b["not_asked"].append("owner.name")
+
+        def not_asked_not_ask_key(b, r):
+            b["not_asked"].append("env_prefix")
+
+        def not_asked_twice(b, r):
+            b["not_asked"].append("humans")
+
+        def key_asked_twice(b, r):
+            self.q(b, "owner-title")["key"] = "owner.name"
+
+        def not_asked_not_list(b, r):
+            b["not_asked"] = "humans"
+
+        def unknown_top_level(b, r):
+            b["order"] = []
+
+        def no_schema(b, r):
+            del b["schema"]
+
+        def question_not_tables(b, r):
+            b["question"] = "oops"
+
+        cases = [
+            ("duplicate id", duplicate_id, "duplicate id 'owner-name'"),
+            ("non-kebab id", non_kebab, "id is not kebab-case"),
+            ("unknown field", unknown_field, "unknown field 'colour'"),
+            ("empty prompt", empty_prompt, "prompt is missing or empty"),
+            ("list-valued id", list_id, "id is missing or empty"),
+            ("list-valued key", list_key, "key is missing or empty"),
+            ("unknown key", unknown_key, "key 'owner.nickname' is not a manifest key"),
+            ("key not ask", key_not_ask, "key 'env_prefix' has source 'default', not ask"),
+            ("option wrong type", option_wrong_type, "value 'no' is not a boolean"),
+            ("option not in choices", option_not_in_choices, "value 'Boss' not in"),
+            ("recommended not an option", recommended_not_an_option, "recommended 0 is not an option value"),
+            ("missing recommended", missing_recommended, "recommended is required with options"),
+            ("one option", one_option, "options must have 2-4 entries, got 1"),
+            ("five options", five_options, "options must have 2-4 entries, got 5"),
+            ("boolean without yes", boolean_without_yes, "needs yes and no options"),
+            ("duplicate option value", duplicate_option, "duplicate value 'a'"),
+            ("option without label", option_without_label, "label is missing or empty"),
+            ("option without value", option_without_value, "value is missing"),
+            ("option unknown field", option_unknown_field, "unknown field 'hint'"),
+            ("options not tables", options_not_tables, "options must be an array of tables"),
+            ("free and options", free_and_options, "set exactly one of options or free = true"),
+            ("neither free nor options", neither_free_nor_options, "set exactly one of options or free = true"),
+            ("free false", free_false, "free must be true when present"),
+            ("free recommended wrong type", free_recommended_wrong_type, "recommended 'none' is not a list"),
+            ("requires not a condition", requires_not_condition, "is not 'path = value'"),
+            ("requires bad literal", requires_bad_literal, "has an unreadable value"),
+            ("requires unknown path", requires_unknown_path, "requires path 'modules.magic' is not a manifest key"),
+            ("requires wrong type", requires_wrong_type, "value is not a boolean"),
+            ("requires a later question", requires_later_question, "which is asked later"),
+            ("requires not a list", requires_not_list, "requires must be an array of strings"),
+            ("empty detect", empty_detect, "detect must be a non-empty string"),
+            ("missing rationale", missing_rationale, "not found under docs/rationale/"),
+            ("rationale traversal", rationale_traversal, "not found under docs/rationale/"),
+            ("uncovered ask key", uncovered_key, "ask key 'owner.title' has no question"),
+            ("asked and not_asked", asked_and_not_asked, "'owner.name' is both asked and in not_asked"),
+            ("not_asked non-ask key", not_asked_not_ask_key, "not_asked 'env_prefix' is not an ask key"),
+            ("not_asked twice", not_asked_twice, "not_asked lists 'humans' 2 times"),
+            ("key asked twice", key_asked_twice, "key 'owner.name' is asked by 2 questions"),
+            ("not_asked not a list", not_asked_not_list, "not_asked must be an array of strings"),
+            ("unknown top-level field", unknown_top_level, "unknown top-level field 'order'"),
+            ("no schema", no_schema, "schema must be 1"),
+            ("question not tables", question_not_tables, "[[question]] must be an array of tables"),
+        ]
+        for name, mutate, fragment in cases:
+            with self.subTest(name):
+                bank, rules = copy.deepcopy(self.questions), copy.deepcopy(self.rules)
+                mutate(bank, rules)
+                self.assertHas(validate.check_questions(bank, rules, ROOT), fragment)
+
+
 class Cli(unittest.TestCase):
     def run_cli(self, *args):
         return subprocess.run(
@@ -307,6 +503,7 @@ class Cli(unittest.TestCase):
         for args, code, out_prefix, err_fragment in [
             (("template",), 0, "ok   ", ""),
             (("registry",), 0, "ok   ", ""),
+            (("questions",), 0, "ok   ", ""),
             (("manifest", "tests/fixtures/manifest.filled.toml"), 0, "ok   ", ""),
             (("manifest", "templates/manifest.template.toml"), 1, "FAIL ", ""),
             (("manifest", "tests/fixtures/missing.toml"), 2, "", "validate:"),

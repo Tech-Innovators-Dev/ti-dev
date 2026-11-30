@@ -123,19 +123,18 @@ The kit is at <kit-path>.
    b. Propose on one screen: roster, modules, branch model, push checks,
       stamps, and the model tier per role. Mark each item "detected" or
       "assumed".
-   c. Ask only what analysis cannot settle. 2-4 options per question,
-      recommendation first. Defaults to recommend:
-        - model tier: standard; strong for data, infra, planning,
-          important QA reviews and fleet design; light off
-        - tracker write policy: linked items only
-        - production reads: off
-        - weekly optimization run: on
-        - poteto-mode auto-load: on (offer a port if none exists)
-        - outward channels: none pre-approved except the owner
-          notification channel
-        - context budgets and handoff threshold: per docs/rationale/13,
-          threshold 0.8
-      Always ask for spend caps and approvers; they have no default.
+   c. Ask only what analysis cannot settle, from the question bank at
+      <kit-path>/core/questions.toml. Go in file order. Skip a question
+      when its "requires" conditions do not all hold, or when analysis
+      filled its key from the "detect" signal. Show the options with the
+      recommended one first, and its "why" line. Do not invent questions;
+      list anything the bank does not cover under Left open.
+      Keys whose source is "default" in
+      <kit-path>/core/schema/manifest-rules.toml (model tiers, tracker
+      write policy, production access, context threshold and the rest)
+      are shown with their shipped value on the proposal screen and
+      changed only when the owner asks. When the platform has no
+      poteto-mode version, offer a port; never bundle one.
    d. Generate native config for your framework plus a filled manifest
       from <kit-path>/templates/manifest.template.toml (or the manifest
       section of ti-workspace-kit.md in dist/). Merge with any
@@ -1509,7 +1508,7 @@ One per-project manifest replaces every hard-coded list. Conceptual keys:
 
 1. **Analyze**, read-only: repos and nesting, languages, scripts, CI checks and order, deploy workflows, environments (staging config, deploy targets), IaC/migration/schema/UI/docs directories, branch protection, code ownership, existing agent config (merge, never clobber), whether the platform has a poteto-mode version or port, OS, CPU, RAM, multiplexer, scheduler, trackers in use, available models, the secret store and secret scanning, and the platform capability map.
 2. **Propose** one screen: roster, modules, branch model, push checks, stamps, and the tier per role with its default, each marked "detected" or "assumed".
-3. **Ask** only what analysis cannot settle, 2–4 options, recommendation first: owner and approvers (production approvers, reviewers, on-call); stop list; tier changes (default standard; strong for data, infra, planning, important QA reviews and fleet design) and light-tier opt-in for mechanical steps; spend caps; the owner notification channel; pre-approved outward channels; production read access (opt-in, default off) and through what path; confirm the staging target or note that there is none; solo or parallel sessions; branch model; roster trims; cost posture; naming lock; design gate and artifact location; scheduled ops and governance; whether to enable the weekly optimization run (recommended), its schedule and budget; whether to enable poteto-mode (recommended) or port it where none exists; context budgets; which business tracker (if any), its project mapping, and the write policy (recommended: linked items only).
+3. **Ask** only what analysis cannot settle, 2–4 options, recommendation first (the kit's question bank, `core/questions.toml`, holds the ordered questions): owner and approvers (production approvers, reviewers, on-call); stop list; tier changes (default standard; strong for data, infra, planning, important QA reviews and fleet design) and light-tier opt-in for mechanical steps; spend caps; the owner notification channel; pre-approved outward channels; production read access (opt-in, default off) and through what path; confirm the staging target or note that there is none; solo or parallel sessions; branch model; roster trims; cost posture; naming lock; design gate and artifact location; scheduled ops and governance; whether to enable the weekly optimization run (recommended), its schedule and budget; whether to enable poteto-mode (recommended) or port it where none exists; context budgets; which business tracker (if any), its project mapping, and the write policy (recommended: linked items only).
 4. **Generate** manifest, charter (about 150 lines), router, lanes, rules, empty-backlog board, handoff index, merged policy entries; scheduler units only on request.
 5. **Verify**: run verify and all enabled guard tests; print generated, skipped (and why), and `Left open:`.
 6. **Re-run idempotently**: diff against the manifest and propose; never overwrite hand edits unseen.
@@ -1703,6 +1702,12 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 - Conflicts resolved: an agent always asks before changing a tracker-owned field, and the manifest cannot loosen that (it can still loosen creating and closing items); unattended runs skip any tracker write that would ask and report it under `Left open:` instead of queuing it; an allowed status change never closes an item. The stop flag halts tracker writes even though tracker sync otherwise fails open. A human developer merges fleet and optimization proposals; no agent merges them, so the code-host write guard blocks an agent merge of one. Committed config edits are protected by each platform's allow, ask and deny rules plus hooks or git hooks. The fleet analyst and fleet designer come with the scheduled-ops module instead of every roster, so the orchestrator now runs the workspace linter and receives its findings; the designer also consumes them when scheduled ops are on. Guards fail open, except that the stop flag fails closed and an unknown target asks.
 - Closeout's never-force rule names its one exception, the recorded forced delete of a branch proven present. Outward messages are exempt only for a pre-approved channel and message type pair. A relayed or quoted approval is not an approval. Model tier pinning is a core rule.
 - `tools/validate.py registry` also checks that each rule's module is `core` or a `modules.<name>` key in the manifest rules, that every ``rule `id` `` reference in the rationale (capitalized or not, outside fenced code) names a registry rule, and that each rule's owning file carries its marker. A list-valued `path`, `id` or `rationale` is now reported as an error instead of crashing the validator.
+
+### Repackaging phase 4: question bank
+- `core/questions.toml` holds the setup questions: 42 questions in ask order, each filling one manifest key whose source is ask, with 2-4 options and a recommendation or a free-text answer, a one-line reason, optional `requires` conditions that gate module details on their module, and an optional `detect` signal that lets analysis fill the key and skip the question. Ask keys that are never asked are listed in `not_asked` with the reason.
+- Recommendations follow the approved defaults: core stays small and every module is off unless the owner or detection turns it on; outward channels and no-prompt merges start empty; light tier is off; the weekly optimization run is recommended once scheduled ops are on. A solo owner who accepts every recommendation answers 28 questions (14 core, 14 module toggles), fewer when detection fills keys.
+- `tools/validate.py questions` checks the bank: fields, unique ids, that each key exists and is asked, option types, closed value sets and counts, recommendations, `requires` syntax, paths and order, rationale paths, and that every ask key is asked once or listed in `not_asked`. `scripts/check.sh` runs it.
+- BOOTSTRAP.md step 3c asks from the question bank instead of a prose list of defaults. Rationale 17's setup flow points to it.
 
 ## 0.1.4 (2026-10-23)
 

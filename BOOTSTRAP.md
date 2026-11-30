@@ -22,19 +22,18 @@ The kit is at <kit-path>.
    b. Propose on one screen: roster, modules, branch model, push checks,
       stamps, and the model tier per role. Mark each item "detected" or
       "assumed".
-   c. Ask only what analysis cannot settle. 2-4 options per question,
-      recommendation first. Defaults to recommend:
-        - model tier: standard; strong for data, infra, planning,
-          important QA reviews and fleet design; light off
-        - tracker write policy: linked items only
-        - production reads: off
-        - weekly optimization run: on
-        - poteto-mode auto-load: on (offer a port if none exists)
-        - outward channels: none pre-approved except the owner
-          notification channel
-        - context budgets and handoff threshold: per docs/rationale/13,
-          threshold 0.8
-      Always ask for spend caps and approvers; they have no default.
+   c. Ask only what analysis cannot settle, from the question bank at
+      <kit-path>/core/questions.toml. Go in file order. Skip a question
+      when its "requires" conditions do not all hold, or when analysis
+      filled its key from the "detect" signal. Show the options with the
+      recommended one first, and its "why" line. Do not invent questions;
+      list anything the bank does not cover under Left open.
+      Keys whose source is "default" in
+      <kit-path>/core/schema/manifest-rules.toml (model tiers, tracker
+      write policy, production access, context threshold and the rest)
+      are shown with their shipped value on the proposal screen and
+      changed only when the owner asks. When the platform has no
+      poteto-mode version, offer a port; never bundle one.
    d. Generate native config for your framework plus a filled manifest
       from <kit-path>/templates/manifest.template.toml (or the manifest
       section of ti-workspace-kit.md in dist/). Merge with any

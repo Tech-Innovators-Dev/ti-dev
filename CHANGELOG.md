@@ -25,6 +25,12 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 - Closeout's never-force rule names its one exception, the recorded forced delete of a branch proven present. Outward messages are exempt only for a pre-approved channel and message type pair. A relayed or quoted approval is not an approval. Model tier pinning is a core rule.
 - `tools/validate.py registry` also checks that each rule's module is `core` or a `modules.<name>` key in the manifest rules, that every ``rule `id` `` reference in the rationale (capitalized or not, outside fenced code) names a registry rule, and that each rule's owning file carries its marker. A list-valued `path`, `id` or `rationale` is now reported as an error instead of crashing the validator.
 
+### Repackaging phase 4: question bank
+- `core/questions.toml` holds the setup questions: 42 questions in ask order, each filling one manifest key whose source is ask, with 2-4 options and a recommendation or a free-text answer, a one-line reason, optional `requires` conditions that gate module details on their module, and an optional `detect` signal that lets analysis fill the key and skip the question. Ask keys that are never asked are listed in `not_asked` with the reason.
+- Recommendations follow the approved defaults: core stays small and every module is off unless the owner or detection turns it on; outward channels and no-prompt merges start empty; light tier is off; the weekly optimization run is recommended once scheduled ops are on. A solo owner who accepts every recommendation answers 28 questions (14 core, 14 module toggles), fewer when detection fills keys.
+- `tools/validate.py questions` checks the bank: fields, unique ids, that each key exists and is asked, option types, closed value sets and counts, recommendations, `requires` syntax, paths and order, rationale paths, and that every ask key is asked once or listed in `not_asked`. `scripts/check.sh` runs it.
+- BOOTSTRAP.md step 3c asks from the question bank instead of a prose list of defaults. Rationale 17's setup flow points to it.
+
 ## 0.1.4 (2026-10-23)
 
 ### Merged-branch deletion and learning from outcomes

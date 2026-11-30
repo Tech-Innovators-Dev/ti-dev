@@ -1,0 +1,470 @@
+# Setup question bank. Setup asks these in file order, skipping a question
+# whose `requires` conditions do not all hold or whose key inventory already
+# filled from its `detect` signal. Checked by tools/validate.py questions.
+#
+# Fields: id, key (a manifest path with source = "ask" in
+# core/schema/manifest-rules.toml), prompt, why, rationale, and either
+# options (2-4 { value, label } tables) with recommended, or free = true with
+# an optional recommended suggestion. requires: "path = value" conditions.
+# detect: the signal that lets inventory fill the key and skip the question.
+#
+# Every ask key is the key of exactly one question or is listed in not_asked.
+
+schema = 1
+
+not_asked = [
+  "humans",                        # built from the owner and production-approver answers; add reviewers and on-call later
+  "emergency_stop.command",        # setup generates the stop command and shows it
+  "emergency_stop.flag_location",  # derived from state_location
+  "board.archive_location",        # dated archive files beside the board location
+  "project.codename",              # optional; the owner adds it to the manifest by hand
+  "forbidden_remote_hosts",        # optional; starts empty and is edited in the manifest
+  "ask_commands",                  # optional; starts empty and is edited in the manifest
+  "backlog.enabled",               # mirrors the modules.backlog answer
+  "peers.enabled",                 # mirrors the modules.peers answer
+]
+
+# --- Owner and project (core) ---
+
+[[question]]
+id = "owner-name"
+key = "owner.name"
+prompt = "Who owns this workspace? Give the name agents should address."
+free = true
+why = "The charter names the owner, and the owner's direct instructions carry authority."
+rationale = "docs/rationale/01-charter-and-router.md"
+
+[[question]]
+id = "owner-title"
+key = "owner.title"
+prompt = "What title should agents use for the owner in status and decision asks?"
+free = true
+why = "Decision asks and status lines address the owner by this title."
+rationale = "docs/rationale/01-charter-and-router.md"
+
+[[question]]
+id = "owner-timezone"
+key = "owner.timezone"
+prompt = "Which timezone does the owner work in?"
+free = true
+why = "Scheduled runs, deadlines and quiet hours use the owner's local time."
+detect = "the machine's configured timezone"
+rationale = "docs/rationale/01-charter-and-router.md"
+
+[[question]]
+id = "production-approver"
+key = "owner.production_approver"
+prompt = "Who approves production writes? On a solo project, give your own name."
+free = true
+why = "Every production write needs this human's explicit approval, every time."
+rationale = "docs/rationale/19-security-trust-and-incidents.md"
+
+[[question]]
+id = "project-name"
+key = "project.name"
+prompt = "What is the project called?"
+free = true
+why = "The charter, board and handoffs use the project name."
+detect = "the repository directory or remote name"
+rationale = "docs/rationale/10-board-and-backlog-engine.md"
+
+[[question]]
+id = "project-deadline"
+key = "project.deadline"
+prompt = "Is there a deadline the fleet should plan around? Leave empty if none."
+free = true
+why = "The charter's first line carries the deadline when there is one."
+rationale = "docs/rationale/01-charter-and-router.md"
+
+# --- Channels, state and spend (core) ---
+
+[[question]]
+id = "notification-channel"
+key = "notification_channel"
+prompt = "Where should agents send \"waiting on you\" items and incident notices?"
+free = true
+why = "One owner channel keeps asks and incidents in one quiet place."
+rationale = "docs/rationale/19-security-trust-and-incidents.md"
+
+[[question]]
+id = "outward-channels"
+key = "outward_channels"
+prompt = "Which channel and message type pairs may agents send to without asking? The owner channel is already allowed."
+free = true
+recommended = []
+why = "Every other outward message asks; the recommendation pre-approves nothing beyond the owner channel."
+rationale = "docs/rationale/19-security-trust-and-incidents.md"
+
+[[question]]
+id = "state-location"
+key = "state_location"
+prompt = "Which directory should hold workspace state (claims, logs, the stop flag)? Keep it out of version control."
+free = true
+why = "Guards and tools read and write state here; the stop flag lives beside it."
+rationale = "docs/rationale/06-guards-and-session-events.md"
+
+[[question]]
+id = "board-location"
+key = "board.location"
+prompt = "Where should the living board file live?"
+free = true
+why = "Sessions read a trimmed board at start; its archive sits beside it."
+rationale = "docs/rationale/10-board-and-backlog-engine.md"
+
+[[question]]
+id = "spend-cap-daily"
+key = "spend_caps.daily"
+prompt = "What is the daily spend cap for all fleet work?"
+free = true
+why = "The cap has no default; at the cap new launches ask and headless runs stop."
+rationale = "docs/rationale/12-model-policy-and-spend.md"
+
+[[question]]
+id = "spend-cap-monthly"
+key = "spend_caps.monthly"
+prompt = "What is the monthly spend cap for all fleet work?"
+free = true
+why = "The cap has no default; alerts fire at the alert threshold of each cap."
+rationale = "docs/rationale/12-model-policy-and-spend.md"
+
+[[question]]
+id = "context-session-budget"
+key = "context.session_budget"
+prompt = "What context budget should a main session use before it hands off?"
+free = true
+why = "Near the handoff threshold of this budget a session writes a handoff instead of compacting."
+detect = "the context window of the model mapped to the standard tier"
+rationale = "docs/rationale/13-context-cards-and-memory.md"
+
+[[question]]
+id = "context-lane-budget"
+key = "context.lane_budget"
+prompt = "What context budget should a specialist lane use?"
+free = true
+why = "Lanes hand off or return early near this budget."
+detect = "the context window of the model mapped to the standard tier"
+rationale = "docs/rationale/13-context-cards-and-memory.md"
+
+# --- Modules (core stays on; each module is opt-in) ---
+
+[[question]]
+id = "module-roster"
+key = "modules.roster"
+prompt = "Generate specialist lanes (UI, API, data, infra, verifier and so on) instead of a single main session?"
+options = [
+  { value = false, label = "No, keep a single main session" },
+  { value = true, label = "Yes, propose lanes from the project" },
+]
+recommended = false
+why = "A small project works well with one session; lanes pay off when areas have separate owners."
+detect = "several distinct surfaces, such as front-end, API, migrations and infrastructure directories"
+rationale = "docs/rationale/02-roster-and-agents.md"
+
+[[question]]
+id = "module-model-and-spend"
+key = "modules.model_and_spend"
+prompt = "Add per-role model tiers, spend and usage reports, and outcome metrics?"
+options = [
+  { value = false, label = "No, use the shipped tier defaults" },
+  { value = true, label = "Yes, add tier config and reports" },
+]
+recommended = false
+why = "Tier pinning and spend caps hold in core; this module adds the reports and tier tuning."
+rationale = "docs/rationale/12-model-policy-and-spend.md"
+
+[[question]]
+id = "module-peers"
+key = "modules.peers"
+prompt = "Will several agent sessions work in parallel on this workspace?"
+options = [
+  { value = false, label = "No, one session at a time" },
+  { value = true, label = "Yes, parallel sessions" },
+]
+recommended = false
+why = "Parallel sessions need claims, the peer guard and the launcher; solo work keeps only handoffs."
+rationale = "docs/rationale/08-peer-sessions-and-handoffs.md"
+
+[[question]]
+id = "module-branching"
+key = "modules.branching"
+prompt = "Add the branch model, pull request ledger, closeout and post-merge cleanup?"
+options = [
+  { value = false, label = "No, keep the plain git workflow" },
+  { value = true, label = "Yes, add branching and cleanup" },
+]
+recommended = false
+why = "Worth it once several repos or sessions share one pipeline."
+detect = "several repos, or branch protection on the primary branch"
+rationale = "docs/rationale/09-branching-and-cleanup.md"
+
+[[question]]
+id = "module-backlog"
+key = "modules.backlog"
+prompt = "Run the backlog engine (bundles, plans, seals) or keep just the board?"
+options = [
+  { value = false, label = "Just the board" },
+  { value = true, label = "Run the backlog engine" },
+]
+recommended = false
+why = "The engine pays off with parallel sessions; the board alone suits a solo project."
+rationale = "docs/rationale/10-board-and-backlog-engine.md"
+
+[[question]]
+id = "module-capacity"
+key = "modules.capacity"
+prompt = "Add CPU and memory admission limits for heavy commands and launches?"
+options = [
+  { value = false, label = "No" },
+  { value = true, label = "Yes, add admission and slots" },
+]
+recommended = false
+why = "Needed on a shared host or with parallel sessions; a laptop with one session rarely needs it."
+rationale = "docs/rationale/11-capacity-and-admission.md"
+
+[[question]]
+id = "module-push-checks"
+key = "modules.push_checks"
+prompt = "Run the repo's fast lint check before every push?"
+options = [
+  { value = false, label = "No" },
+  { value = true, label = "Yes, derive checks from CI" },
+]
+recommended = false
+why = "Catches lint failures before CI; checks are derived from the CI definitions."
+detect = "lint or format steps in the CI workflow definitions"
+rationale = "docs/rationale/06-guards-and-session-events.md"
+
+[[question]]
+id = "module-naming-guard"
+key = "modules.naming_guard"
+prompt = "Enforce a naming convention on schema and migration files?"
+options = [
+  { value = false, label = "No" },
+  { value = true, label = "Yes, add the naming guard" },
+]
+recommended = false
+why = "Only useful when the project has schema files and a convention to keep."
+detect = "migration or schema directories with a consistent column naming convention"
+rationale = "docs/rationale/06-guards-and-session-events.md"
+
+[[question]]
+id = "module-compaction-checkpoint"
+key = "modules.compaction_checkpoint"
+prompt = "Pause before context compaction and offer a handoff instead?"
+options = [
+  { value = false, label = "No" },
+  { value = true, label = "Yes, add the compaction checkpoint" },
+]
+recommended = false
+why = "A backstop for the handoff rule; sessions already hand off near the context budget."
+rationale = "docs/rationale/06-guards-and-session-events.md"
+
+[[question]]
+id = "module-context-cards"
+key = "modules.context_cards"
+prompt = "Generate context cards and a system map for the repos?"
+options = [
+  { value = false, label = "No" },
+  { value = true, label = "Yes, generate cards" },
+]
+recommended = false
+why = "Cards help with several repos or confusing seams; one small repo rarely needs them."
+detect = "nested repos or cross-repo calls"
+rationale = "docs/rationale/13-context-cards-and-memory.md"
+
+[[question]]
+id = "module-scheduled-ops"
+key = "modules.scheduled_ops"
+prompt = "Run scheduled upkeep (hygiene, the weekly fleet optimization run with the fleet analyst and designer)?"
+options = [
+  { value = false, label = "No" },
+  { value = true, label = "Yes, add scheduled ops" },
+]
+recommended = false
+why = "Scheduled runs need a headless identity and budget; setup generates the definitions and the owner installs them."
+rationale = "docs/rationale/15-scheduled-ops-and-governance.md"
+
+[[question]]
+id = "module-tracker-sync"
+key = "modules.tracker_sync"
+prompt = "Sync delivery status and links into a business tracker?"
+options = [
+  { value = false, label = "No" },
+  { value = true, label = "Yes, add tracker sync" },
+]
+recommended = false
+why = "Only when stakeholders follow a business tracker; tracker-owned fields always ask."
+detect = "a business tracker in use: issue links in commits and pull requests, or tracker configuration"
+rationale = "docs/rationale/18-task-management-and-tracker-sync.md"
+
+[[question]]
+id = "module-governance-as-code"
+key = "modules.governance_as_code"
+prompt = "Keep branch and deploy-environment protection as code?"
+options = [
+  { value = false, label = "No" },
+  { value = true, label = "Yes, add governance as code" },
+]
+recommended = false
+why = "Needs code-host plan support and an import of current protection first."
+rationale = "docs/rationale/15-scheduled-ops-and-governance.md"
+
+[[question]]
+id = "module-alert-triage"
+key = "modules.alert_triage"
+prompt = "Scan and triage cloud alerts on a schedule?"
+options = [
+  { value = false, label = "No" },
+  { value = true, label = "Yes, add alert triage" },
+]
+recommended = false
+why = "Needs a cloud provider; it reads production only if production reads are granted."
+rationale = "docs/rationale/15-scheduled-ops-and-governance.md"
+
+# --- Module details (asked only when the module is on) ---
+
+[[question]]
+id = "lanes"
+key = "lanes"
+prompt = "Confirm or trim the proposed lanes: name, archetype, owned paths, persona and optional tier."
+free = true
+requires = ["modules.roster = true"]
+why = "Each lane owns one area; a lane's tier overrides its archetype default."
+detect = "front-end, API, migration, infrastructure, native, docs and design paths, proposed as lanes"
+rationale = "docs/rationale/02-roster-and-agents.md"
+
+[[question]]
+id = "light-tier"
+key = "models.light_enabled"
+prompt = "Enable the light tier for mechanical, high-volume steps (log extraction, backlog scout, scans)?"
+options = [
+  { value = false, label = "No, keep standard as the floor" },
+  { value = true, label = "Yes, enable light for those steps" },
+]
+recommended = false
+why = "Light is opt-in; a cheaper tier that raises rework is a regression."
+requires = ["modules.model_and_spend = true"]
+rationale = "docs/rationale/12-model-policy-and-spend.md"
+
+[[question]]
+id = "no-prompt-merges"
+key = "merge_policy.no_prompt_repos"
+prompt = "Which repos may merge MERGE-READY pull requests into their primary branch without asking?"
+free = true
+recommended = []
+requires = ["modules.branching = true"]
+why = "Every other merge asks; the recommendation keeps every merge behind a prompt."
+rationale = "docs/rationale/04-rules.md"
+
+[[question]]
+id = "stamp-gated-repos"
+key = "merge_policy.stamp_gated_repos"
+prompt = "Which repos apply before merge and merge only once the applied stamp is recorded?"
+free = true
+recommended = []
+requires = ["modules.branching = true"]
+why = "Infrastructure repos merge only at the applied tip so the primary branch equals the live environment."
+detect = "an infrastructure-as-code repo"
+rationale = "docs/rationale/05-ship-bar-and-stamps.md"
+
+[[question]]
+id = "human-only-workflows"
+key = "merge_policy.human_only_workflows"
+prompt = "Which CI workflows may only a human start?"
+free = true
+recommended = []
+requires = ["modules.branching = true"]
+why = "Production deploy dispatch is human-only; list any other workflow that must be."
+detect = "production deploy workflows in the CI definitions"
+rationale = "docs/rationale/04-rules.md"
+
+[[question]]
+id = "backlog-classifier"
+key = "backlog.classifier"
+prompt = "Which paths need a stated reason or tier when a task touches them (for example schema, infrastructure, signing)?"
+free = true
+recommended = []
+requires = ["modules.backlog = true"]
+why = "The classifier routes risky paths to the right tier and keeps human-only work out of agent bundles."
+detect = "schema, migration, infrastructure, signing and UI paths"
+rationale = "docs/rationale/10-board-and-backlog-engine.md"
+
+[[question]]
+id = "backlog-caps"
+key = "backlog.caps"
+prompt = "What caps should a bundle have (tasks, files, size)? Leave empty for the engine defaults."
+free = true
+requires = ["modules.backlog = true"]
+why = "Caps keep bundles reviewable."
+rationale = "docs/rationale/10-board-and-backlog-engine.md"
+
+[[question]]
+id = "optimization-run"
+key = "optimization_run.enabled"
+prompt = "Run the weekly fleet optimization run?"
+options = [
+  { value = true, label = "Yes, weekly" },
+  { value = false, label = "No" },
+]
+recommended = true
+requires = ["modules.scheduled_ops = true"]
+why = "It turns the week's findings into owner-approved, reversible proposals; a human merges them."
+rationale = "docs/rationale/15-scheduled-ops-and-governance.md"
+
+[[question]]
+id = "optimization-run-day"
+key = "optimization_run.day"
+prompt = "Which weekday should the optimization run use?"
+free = true
+recommended = "Tuesday"
+requires = ["modules.scheduled_ops = true", "optimization_run.enabled = true"]
+why = "Any quiet weekday works; the run records a skip when there are no new logs."
+rationale = "docs/rationale/15-scheduled-ops-and-governance.md"
+
+[[question]]
+id = "optimization-run-time"
+key = "optimization_run.time"
+prompt = "At what local time should the optimization run start?"
+free = true
+recommended = "06:00"
+requires = ["modules.scheduled_ops = true", "optimization_run.enabled = true"]
+why = "An early hour keeps the run off interactive work."
+rationale = "docs/rationale/15-scheduled-ops-and-governance.md"
+
+[[question]]
+id = "optimization-run-turns"
+key = "optimization_run.per_run_cap.turns"
+prompt = "How many turns may one optimization run take?"
+free = true
+recommended = "40"
+requires = ["modules.scheduled_ops = true", "optimization_run.enabled = true"]
+why = "Every headless run has a turn cap; the run records a skip when it is exhausted."
+rationale = "docs/rationale/15-scheduled-ops-and-governance.md"
+
+[[question]]
+id = "optimization-run-cost"
+key = "optimization_run.per_run_cap.cost"
+prompt = "What may one optimization run cost at most?"
+free = true
+requires = ["modules.scheduled_ops = true", "optimization_run.enabled = true"]
+why = "Every headless run has a budget cap; it has no default."
+rationale = "docs/rationale/15-scheduled-ops-and-governance.md"
+
+[[question]]
+id = "optimization-run-monthly-limit"
+key = "optimization_run.monthly_limit"
+prompt = "What is the monthly spend limit for optimization runs?"
+free = true
+requires = ["modules.scheduled_ops = true", "optimization_run.enabled = true"]
+why = "The run skips once the monthly limit is reached; it has no default."
+rationale = "docs/rationale/15-scheduled-ops-and-governance.md"
+
+[[question]]
+id = "naming-convention"
+key = "naming_guard"
+prompt = "State the column naming convention and any legacy paths exempt from it."
+free = true
+requires = ["modules.naming_guard = true"]
+why = "The guard blocks names that break the convention and exempts legacy paths."
+detect = "the convention most existing migration columns follow"
+rationale = "docs/rationale/06-guards-and-session-events.md"
