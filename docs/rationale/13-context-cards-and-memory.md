@@ -9,7 +9,7 @@ Context is a budget, and this area owns it; other areas point here. Load as litt
 1. **Layered loading.** Keep always-loaded content minimal and capped (the charter is about 150 lines). Scoped rules load on path match. Procedures, the router and cards load on demand.
 2. **Guard the main context window.** Route bulk reads, wide searches, log analysis and fan-out to delegates. Give each delegate a self-contained brief; it returns conclusions with file and line pointers, not dumps. The main session keeps decisions and summaries.
 3. **Read narrowly.** Read the slice you need, do not re-read unchanged files, and refer to content by path and line.
-4. **Context budget.** Each session and lane has a context budget and a handoff threshold, both from the manifest ([17](17-adoption-map.md)). Near the threshold, write a handoff and start a fresh session ([08](08-peer-sessions-and-handoffs.md)) rather than compacting. The compaction checkpoint is the backstop.
+4. **Context budget** (rule `hand-off-near-context-limit`). Each session and lane has a context budget and a handoff threshold, both from the manifest ([17](17-adoption-map.md)). Near the threshold, write a handoff and start a fresh session ([08](08-peer-sessions-and-handoffs.md)) rather than compacting. The compaction checkpoint is the backstop.
 5. **Preload cap.** A lane preloads at most two procedures ([02](02-roster-and-agents.md)).
 6. Read in order: router, system map, only the cards it names, then source only at the cited entry points.
 7. Keep cards small and uniform: purpose, location, remote, ownership, relation to sibling or legacy repos, entry files, key levers. Mark each as a living pointer, not an inventory.

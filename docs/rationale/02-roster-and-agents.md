@@ -15,8 +15,8 @@ Specialists ("lanes") each own one area of the product, run on a pinned model ti
    - Design does not implement.
    - Docs does not write speculative architecture before the contract locks.
    - The verifier does not implement, own schema, redesign UX, or treat a green pipeline as verified.
-   - The fleet designer does not implement product work and never merges its own proposals. The fleet analyst never changes config: the analyst measures, the designer proposes, the owner approves.
-3. Pin each lane's model tier (light, standard or strong) explicitly. The tier comes from the manifest, which ships defaults the owner can change ([12](12-model-policy-and-spend.md)). Never let a launch silently inherit the caller's tier.
+   - The fleet designer does not implement product work, and no agent merges its proposals (rule `humans-merge-fleet-proposals`). The fleet analyst never changes config: the analyst measures, the designer proposes, the owner approves (rule `fleet-analyst-and-designer-are-scheduled-ops`).
+3. Pin each lane's model tier (light, standard or strong) from the manifest, which ships defaults the owner can change (rule `pin-model-tier-on-every-launch`).
 4. Write the routing description as "Use for X. Not for Y."
 5. Grant tools by least privilege where it matters: the data lane gets file and shell access only, the analyst gets no write access, the verifier gets read tools plus browser automation, and may deploy to staging and test there.
 6. Preload at most two procedures per lane: its own procedure and an implementation-discipline one. For implementing lanes the second is the platform's version or port of poteto-mode, and its sub-roles run on the lane's tier, not their own defaults ([03](03-procedures.md)). Every preload costs context on every launch.
@@ -25,7 +25,7 @@ Specialists ("lanes") each own one area of the product, run on a pinned model ti
 9. Delegates return conclusions with file:line pointers, not dumps ([13](13-context-cards-and-memory.md)).
 10. Add seats only with the owner's approval.
 11. Once a week, the fleet designer runs the optimization analysis on the analyst's ranked findings and proposes workspace-config changes as a draft for the owner to approve or reject ([15](15-scheduled-ops-and-governance.md)).
-12. The designer's experiments are bold in ideas, never in permissions. Each names its hypothesis, the metric that confirms or kills it, a time box and a rollback. Each is owner-approved and reversible, and the next weekly run measures it. Failed experiments are reverted and recorded in rule history.
+12. The designer's experiments follow rule `fleet-experiments-are-reversible`, and each is owner-approved.
 
 ## Architecture
 
@@ -60,7 +60,7 @@ Mechanisms worth keeping:
 - Every launch passes the admission guard ([11](11-capacity-and-admission.md)).
 - Lanes preload procedures from [03](03-procedures.md); their tokens feed the ship bar ([05](05-ship-bar-and-stamps.md)).
 - The backlog engine routes tasks to a lane and a tier ([10](10-board-and-backlog-engine.md)).
-- Lane notes live in the memory layer ([13](13-context-cards-and-memory.md)). The fleet designer runs the workspace linter after every change ([14](14-self-verification-and-tests.md)).
+- Lane notes live in the memory layer ([13](13-context-cards-and-memory.md)). The orchestrator runs the workspace linter after every workspace-config change, and the fleet designer also runs it on its proposals when scheduled ops are on ([14](14-self-verification-and-tests.md)).
 
 ## Adapting it
 
@@ -68,7 +68,7 @@ Mechanisms worth keeping:
 - **Per project:** which archetypes exist (web-only has no platform lane; a library may have no design lane), stack words in each body, persona names, which lanes get the strong tier, tool allow-lists.
 - **Detect at setup:** front-end frameworks, an API framework, migrations, IaC, native code, a docs site, design assets, browser test tooling. Propose a roster from the findings with each lane's owned paths.
 - **Ask at setup:** confirm or trim the roster, persona names, changes to the manifest's tier defaults (strong: data, infra, fleet designer; standard: the rest), whether to have a verifier and which stamp families.
-- **Always include** the orchestrator, verifier, fleet designer and fleet analyst. They are process lanes, not stack lanes.
+- **Always include** the orchestrator and the verifier. They are process lanes, not stack lanes. The fleet analyst and fleet designer come with the scheduled-ops module, not with every roster (rule `fleet-analyst-and-designer-are-scheduled-ops`).
 - If your platform has no per-specialist tool restrictions, state the anti-jobs in the lane text and back them with guards.
 
 ## Pitfalls

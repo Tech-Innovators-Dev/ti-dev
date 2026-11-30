@@ -24,6 +24,8 @@ KINDS = ("prompt", "skill", "tool", "config", "docs")
 REGISTRY_FIELDS = ("id", "title", "text", "kind", "module", "rationale")
 RULE_FIELDS = ("path", "type", "source", "default", "optional", "choices", "note")
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+# A rule reference in rationale prose: rule `some-id` (or Rule `some-id`).
+RULE_REF = re.compile(r"\b[Rr]ule `([^`\n]+)`")
 
 
 def load_toml(path):
@@ -65,13 +67,23 @@ def _array_error(data, name, label):
     return []
 
 
+def _keyed(rules):
+    """Rule entries whose path is a string; others are reported by the shape check."""
+    return [r for r in _entries(rules, "key") if isinstance(r.get("path"), str)]
+
+
 def _rule_map(rules):
-    return {r["path"]: r for r in _entries(rules, "key") if "path" in r}
+    return {r["path"]: r for r in _keyed(rules)}
+
+
+def manifest_modules(rules):
+    """Return the module names declared as modules.<name> keys in the rules."""
+    return {r["path"].split(".", 1)[1] for r in _keyed(rules) if r["path"].startswith("modules.")}
 
 
 def template_leaves(manifest, rules):
     """Return {dotted_path: value}. Lists and declared-opaque tables are leaves."""
-    opaque = {r["path"] for r in _entries(rules, "key") if "path" in r and r.get("type") in ("list", "table")}
+    opaque = {r["path"] for r in _keyed(rules) if r.get("type") in ("list", "table")}
     leaves = {}
 
     def walk(table, prefix):
@@ -91,9 +103,9 @@ def _check_rules_shape(rules):
     if rules.get("schema") != 1:
         errors.append("rules: schema must be 1")
     entries = _entries(rules, "key")
-    counts = Counter(r.get("path") for r in entries)
+    counts = Counter(r["path"] for r in _keyed(rules))
     for path, n in counts.items():
-        if path is not None and n > 1:
+        if n > 1:
             errors.append(f"rules: duplicate rule path {path!r}")
     for i, r in enumerate(entries):
         path = r.get("path")
@@ -147,7 +159,34 @@ def check_manifest(manifest, rules):
     return _check_values(template_leaves(manifest, rules), rules, filled=True)
 
 
-def check_registry(registry, repo_root):
+def _rationale_refs(repo_root):
+    """Yield (relative path, line number, rule id) for each rule reference in the rationale.
+
+    Lines inside fenced code blocks are skipped.
+    """
+    root = Path(repo_root)
+    for path in sorted((root / "docs" / "rationale").glob("*.md")):
+        rel = path.relative_to(root).as_posix()
+        fenced = False
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if line.lstrip().startswith("```"):
+                fenced = not fenced
+                continue
+            if fenced:
+                continue
+            for m in RULE_REF.finditer(line):
+                yield rel, n, m.group(1)
+
+
+def check_registry(registry, repo_root, rules=None):
+    """Check the registry against the manifest rules and the rationale files.
+
+    rules defaults to the manifest rules under repo_root.
+    """
+    if rules is None:
+        rules = load_toml(Path(repo_root) / RULES_PATH)
+    modules = manifest_modules(rules)
+    refs = list(_rationale_refs(repo_root))
     errors = []
     if registry.get("schema") != 1:
         errors.append("registry: schema must be 1")
@@ -155,7 +194,7 @@ def check_registry(registry, repo_root):
     entries = _entries(registry, "rule")
     if not entries:
         errors.append("registry: no rules")
-    counts = Counter(e.get("id") for e in entries)
+    counts = Counter(e["id"] for e in entries if isinstance(e.get("id"), str))
     for rule_id, n in counts.items():
         if n > 1:
             errors.append(f"registry: duplicate id {rule_id!r}")
@@ -171,12 +210,23 @@ def check_registry(registry, repo_root):
             errors.append(f"{label}: id is not kebab-case")
         if e.get("kind") and e["kind"] not in KINDS:
             errors.append(f"{label}: kind {e['kind']!r} not in {list(KINDS)}")
+        module = e.get("module")
+        if isinstance(module, str) and module.strip() and module != "core" and module not in modules:
+            errors.append(f"{label}: module {module!r} is not core or a modules.<name> key in {RULES_PATH}")
         rationale = e.get("rationale")
         if isinstance(rationale, str) and rationale:
             allowed = (Path(repo_root) / "docs" / "rationale").resolve()
             target = (Path(repo_root) / rationale).resolve()
             if not target.is_relative_to(allowed) or not target.is_file():
                 errors.append(f"{label}: rationale file {rationale!r} not found under docs/rationale/")
+            elif isinstance(rule_id, str) and not any(
+                rid == rule_id and Path(repo_root, rel).resolve() == target for rel, _, rid in refs
+            ):
+                errors.append(f"{label}: owning file {rationale} has no rule `{rule_id}` marker")
+    ids = {e["id"] for e in entries if isinstance(e.get("id"), str)}
+    for rel, n, rid in refs:
+        if rid not in ids:
+            errors.append(f"{rel}:{n}: rule `{rid}` is not a registry id")
     return errors
 
 
