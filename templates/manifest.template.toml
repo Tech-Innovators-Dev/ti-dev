@@ -74,12 +74,13 @@ deadline = ""
 organization = ""
 issue_ref_pattern = "<repo>#N"
 
-# Branch model is asked; the rest is detected.
+# Detected per repo. branch_model defaults to per-issue; rolling comes with
+# the branching module (docs/rationale/09).
 [[repos]]
 name = ""
 path = ""
 primary_branch = "main"
-branch_model = "rolling"          # rolling | per-issue
+branch_model = "per-issue"        # per-issue | rolling (branching module)
 rolling_branch = ""
 hosts_nest = false
 apply_before_merge = false
@@ -165,12 +166,12 @@ archive_location = ""             # dated archive files beside the board; never 
 scratch_retention_days = 7        # scratch and cache files older than this are cleanup findings
 handoff_retention_days = 30       # picked-up handoffs older than this are cleanup findings
 
-[backlog]                         # enabled with parallel sessions
+[backlog]                         # mirrors modules.backlog; details only when it is on
 enabled = false
 classifier = []                   # [{ path_pattern = "", reason = "", tier = "standard" }]
 caps = {}
 
-[peers]                           # solo or parallel sessions
+[peers]                           # mirrors modules.peers; solo when off
 enabled = false
 max_sessions = 4
 multiplexer = ""
@@ -192,7 +193,7 @@ read_path = ""                    # e.g. a read-only database role or replica
 read_commands = []
 # Production writes always need explicit human approval. Not configurable.
 
-[trackers]                        # trackers in use; mapping and policy are asked
+[trackers]                        # trackers in use are detected; the write policy is a shipped default
 code_host = ""
 business_tracker = ""             # empty if none
 project_mapping = {}
@@ -204,15 +205,15 @@ identity = ""                     # least-privilege tracker identity
 fleet = ["delivery_state"]
 tracker = ["priority", "due_date", "assignee", "scope"]
 
-[optimization_run]                # enable (recommended), schedule, budget
-enabled = true
+[optimization_run]                # scheduled-ops module only; schedule and budget when enabled
+enabled = false
 day = ""                          # weekday
 time = ""
 per_run_cap = { turns = "", cost = "" }
 monthly_limit = ""
 proposal_branch_pattern = "fleet-<date>"
 
-[discipline]                      # platform version or port; enabling is asked
+[discipline]                      # platform version or port; setup offers a port, never bundles one
 playbook = "poteto-mode"
 auto_load = true
 port_location = ""
@@ -222,18 +223,18 @@ session_budget = ""
 lane_budget = ""
 handoff_threshold = 0.8
 
-[modules]                         # Core is always on
-roster = true
-model_and_spend = true
+[modules]                         # opt-in modules, all off until setup turns one on; core needs no toggle
+roster = false
+model_and_spend = false
 peers = false
-branching = true
+branching = false
 backlog = false
 capacity = false
-push_checks = true
+push_checks = false
 naming_guard = false
-compaction_checkpoint = true
-context_cards = true
-scheduled_ops = true
+compaction_checkpoint = false
+context_cards = false
+scheduled_ops = false
 tracker_sync = false
 governance_as_code = false
 alert_triage = false

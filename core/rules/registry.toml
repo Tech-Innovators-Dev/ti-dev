@@ -116,7 +116,7 @@ id = "closeout-runs-automatically"
 title = "Closeout runs automatically"
 text = "Run the closeout procedure, then the workspace cleanup routine, when a session's work completes and whenever the owner asks to clean up, close out or wrap up; do not ask first. The trigger grants no new authority: merges, pushes and production writes keep the authorization they already need. Closeout is idempotent and always reports. It never forces, with one exception: the forced delete of a local branch proven present in its base, after the branch name and tip SHA are recorded."
 kind = "skill"
-module = "branching"
+module = "core"
 rationale = "docs/rationale/09-branching-and-cleanup.md"
 
 [[rule]]

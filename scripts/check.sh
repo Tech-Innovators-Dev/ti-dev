@@ -4,7 +4,8 @@
 #   2. every relative .md link resolves
 #   3. area files have the six headings in order
 #   4. dist/ matches a fresh build
-#   5. manifest template and rules registry validate, and the unit tests pass
+#   5. manifest template, rules registry and question bank validate, and the
+#      unit tests pass
 #      (python3 3.11 or newer)
 set -u
 LC_ALL=C
@@ -90,6 +91,11 @@ else
   cat "$tmpdir/out"; fail=1
 fi
 if python3 tools/validate.py registry > "$tmpdir/out" 2>&1; then
+  cat "$tmpdir/out"
+else
+  cat "$tmpdir/out"; fail=1
+fi
+if python3 tools/validate.py questions > "$tmpdir/out" 2>&1; then
   cat "$tmpdir/out"
 else
   cat "$tmpdir/out"; fail=1
