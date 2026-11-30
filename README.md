@@ -19,7 +19,7 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 
 | Path | What it holds |
 |---|---|
-| `guidelines/` | One file per area (01–19). Start at [guidelines/00-overview.md](guidelines/00-overview.md); the build plan is [guidelines/17-adoption-map.md](guidelines/17-adoption-map.md). |
+| `docs/rationale/` | One file per area (01–19). Start at [docs/rationale/00-overview.md](docs/rationale/00-overview.md); the build plan is [docs/rationale/17-adoption-map.md](docs/rationale/17-adoption-map.md). |
 | `templates/` | `manifest.template.yaml`, the commented per-project manifest with every key and default. |
 | `scripts/` | `check.sh` checks the docs; `build-bundle.sh` builds the single-file bundle. |
 | `dist/` | `ti-workspace-kit.md`, everything in one file for agents that take a single document. |
@@ -28,11 +28,11 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 
 ## Key defaults
 
-- **Environment access.** Local and staging: the agent runs, deploys, tests, seeds and resets freely. Production reads: off unless granted at setup, then read-only through a named read path. Production writes, deploys included: explicit human approval every time. An unknown target counts as production ([19](guidelines/19-security-trust-and-incidents.md), [04](guidelines/04-rules.md)).
-- **Model tiers.** Every role has a tier. Standard (a mid-size model) by default; strong for data, infra, planning, important QA reviews and fleet design; light only by opt-in ([12](guidelines/12-model-policy-and-spend.md)).
-- **Tracker write policy.** Linked items only: status, links and progress comments go through; creating, closing and field changes ask; deletes and bulk edits are never allowed ([18](guidelines/18-task-management-and-tracker-sync.md)).
-- **Weekly optimization run.** The analyst ranks findings from the week's redacted session logs; the fleet designer drafts reversible config experiments as a draft pull request; the owner approves and merges ([15](guidelines/15-scheduled-ops-and-governance.md)).
-- **Emergency stop.** One command pauses every session and scheduled run and freezes merges, deploys and tracker writes. Every write guard reads the stop flag, and an unreadable flag counts as set ([19](guidelines/19-security-trust-and-incidents.md)).
+- **Environment access.** Local and staging: the agent runs, deploys, tests, seeds and resets freely. Production reads: off unless granted at setup, then read-only through a named read path. Production writes, deploys included: explicit human approval every time. An unknown target counts as production ([19](docs/rationale/19-security-trust-and-incidents.md), [04](docs/rationale/04-rules.md)).
+- **Model tiers.** Every role has a tier. Standard (a mid-size model) by default; strong for data, infra, planning, important QA reviews and fleet design; light only by opt-in ([12](docs/rationale/12-model-policy-and-spend.md)).
+- **Tracker write policy.** Linked items only: status, links and progress comments go through; creating, closing and field changes ask; deletes and bulk edits are never allowed ([18](docs/rationale/18-task-management-and-tracker-sync.md)).
+- **Weekly optimization run.** The analyst ranks findings from the week's redacted session logs; the fleet designer drafts reversible config experiments as a draft pull request; the owner approves and merges ([15](docs/rationale/15-scheduled-ops-and-governance.md)).
+- **Emergency stop.** One command pauses every session and scheduled run and freezes merges, deploys and tracker writes. Every write guard reads the stop flag, and an unreadable flag counts as set ([19](docs/rationale/19-security-trust-and-incidents.md)).
 
 ## Checking and building
 

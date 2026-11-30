@@ -2,6 +2,14 @@
 
 All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
+## Unreleased
+
+### Repackaging phase 1: cut
+- Moved `guidelines/` to `docs/rationale/`. The files are now maintainer rationale; the package's rules registry, schema and adapters arrive in later phases. Paths in the README, HANDOFF, BOOTSTRAP, manifest template and scripts follow the move.
+- Manifest template: role tiers are keyed by archetype (`archetype.ui`, `archetype.data`, ...) instead of fixed lane names, and each lane gains an optional `tier` that overrides its archetype default.
+- `scripts/check.sh` documents that the banned-term scan covers only the platform-neutral layers; platform adapters will be exempt.
+- No version bump: versioning resumes when the project goes public.
+
 ## 0.1.4 (2026-10-23)
 
 ### Merged-branch deletion and learning from outcomes
