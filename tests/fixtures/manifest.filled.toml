@@ -1,0 +1,202 @@
+# Filled manifest with invented neutral values, used by tests/test_validate.py.
+notification_channel = "team-alerts"
+outward_channels = []
+protected_branches = ["main"]
+forbidden_remote_hosts = []
+ask_commands = []
+state_location = "/srv/example/state"
+env_prefix = "TI_"
+naming_guard = ""
+
+[kit_version]
+kit = "0.1.4"
+schema = 1
+
+[capability_map]
+session_events = { native = "yes", fallback = "charter tells sessions to run the start step" }
+pre_action_checks = { native = "yes", fallback = "permission tiers only; guards run as wrappers" }
+delegates_with_tiers = { native = "no", fallback = "pass tier on every launch; model-drift report" }
+scheduled_headless = { native = "yes", fallback = "OS scheduler running capped headless sessions" }
+inter_session_messaging = { native = "no", fallback = "claims file and handoff notes" }
+secret_store = { native = "yes", fallback = "stdin or the OS keychain at launch; never printed" }
+
+[owner]
+name = "Sam Example"
+title = "Lead"
+timezone = "UTC"
+production_approver = "Sam Example"
+
+[[humans]]
+name = "Sam Example"
+identity = "sam@example.test"
+roles = ["owner", "production-approver"]
+
+[emergency_stop]
+command = "make stop"
+flag_location = "/srv/example/state/STOP"
+drill_schedule = "quarterly"
+
+[spend_caps]
+daily = "20"
+monthly = "300"
+alert_threshold = 0.8
+
+[project]
+name = "Example Project"
+codename = ""
+deadline = ""
+
+[code_host]
+organization = "example-org"
+issue_ref_pattern = "<repo>#N"
+
+[[repos]]
+name = "example-app"
+path = "/srv/example/app"
+primary_branch = "main"
+branch_model = "per-issue"
+rolling_branch = ""
+hosts_nest = false
+apply_before_merge = false
+push_checks = [{ name = "tests", command = "make test", fix_hint = "run make test", requires = "" }]
+
+[merge_policy]
+no_prompt_repos = []
+stamp_gated_repos = []
+human_only_workflows = []
+
+[nest]
+start_command = "make dev"
+ports = []
+
+[capacity]
+heavy_commands = []
+thresholds = { cpu = 80 }
+
+[models.tier_map]
+light = ""
+standard = "model-mid"
+strong = "model-large"
+
+[models]
+light_enabled = false
+escalation_triggers = ["schema", "authz-or-security", "novel-cross-lane-behavior"]
+
+[models.roles]
+main_session = "standard"
+"archetype.ui" = "standard"
+"archetype.api" = "standard"
+"archetype.platform" = "standard"
+"archetype.design" = "standard"
+"archetype.docs" = "standard"
+"archetype.context_refresher" = "standard"
+"archetype.fleet_analyst" = "standard"
+"archetype.verifier" = "standard"
+"archetype.data" = "strong"
+"archetype.infra" = "strong"
+"archetype.fleet_designer" = "strong"
+"delegate.search" = "standard"
+"delegate.general" = "standard"
+"step.plan_ready" = "strong"
+"step.cross_lane_scope_lock" = "strong"
+"step.backlog_planner" = "strong"
+"step.architecture_decision" = "strong"
+"step.deep_review_gate" = "strong"
+"step.security_review" = "strong"
+"step.log_extraction" = "standard"
+"step.backlog_scout" = "standard"
+"step.scans" = "standard"
+
+[[lanes]]
+name = "web"
+archetype = "ui"
+owns = ["web/"]
+persona = ""
+tier = ""
+
+[stamps]
+families = []
+
+[board]
+location = "docs/board.md"
+omit_at_session_start = ["Backlog", "Decided", "Orphans"]
+max_lines = 150
+max_resolved_rows = 10
+resolved_age_days = 14
+archive_location = "docs/board-archive/"
+
+[closeout]
+scratch_retention_days = 7
+handoff_retention_days = 30
+
+[backlog]
+enabled = false
+classifier = []
+caps = {}
+
+[peers]
+enabled = false
+max_sessions = 4
+multiplexer = ""
+
+[environments.local]
+name = "local"
+run = "make dev"
+access = "full"
+
+[environments.staging]
+name = ""
+deploy = ""
+access = ""
+
+[environments.production]
+name = "prod"
+access = "none"
+read_path = ""
+read_commands = []
+
+[trackers]
+code_host = "example-host"
+business_tracker = ""
+project_mapping = {}
+status_map = {}
+write_policy = "linked-items-only"
+identity = "example-bot"
+
+[trackers.field_ownership]
+fleet = ["delivery_state"]
+tracker = ["priority", "due_date", "assignee", "scope"]
+
+[optimization_run]
+enabled = true
+day = "Tuesday"
+time = "06:00"
+per_run_cap = { turns = "40", cost = "5" }
+monthly_limit = "50"
+proposal_branch_pattern = "fleet-<date>"
+
+[discipline]
+playbook = "poteto-mode"
+auto_load = true
+port_location = ""
+
+[context]
+session_budget = "200000"
+lane_budget = "100000"
+handoff_threshold = 0.8
+
+[modules]
+roster = true
+model_and_spend = true
+peers = false
+branching = true
+backlog = false
+capacity = false
+push_checks = true
+naming_guard = false
+compaction_checkpoint = true
+context_cards = true
+scheduled_ops = true
+tracker_sync = false
+governance_as_code = false
+alert_triage = false

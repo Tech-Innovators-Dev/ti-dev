@@ -30,7 +30,7 @@ This file is the builder brief. The rest of the kit:
 - [docs/rationale/00-overview.md](docs/rationale/00-overview.md): layer model, diagram, glossary, index. **Start here.**
 - `docs/rationale/01` to `docs/rationale/16`, `docs/rationale/18` and `docs/rationale/19`: one area each (Intent, Rules, Architecture, Interactions, Adapting it, Pitfalls).
 - [docs/rationale/17-adoption-map.md](docs/rationale/17-adoption-map.md): manifest, module order, setup flow, versioning, pitfalls.
-- `templates/manifest.template.yaml`: the commented manifest with every key and default.
+- `templates/manifest.template.toml`: the commented manifest with every key and default.
 - `scripts/check.sh` (doc checks) and `scripts/build-bundle.sh` (builds the single-file bundle `ti-workspace-kit.md` in `dist/`).
 - [CHANGELOG.md](CHANGELOG.md) and `VERSION`.
 

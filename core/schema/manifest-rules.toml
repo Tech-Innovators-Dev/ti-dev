@@ -1,0 +1,798 @@
+# One [[key]] per leaf of templates/manifest.template.toml. Checked by tools/validate.py.
+# source: ask (setup asks the owner), detect (setup reads it from the project),
+#         default (shipped value; setup shows it and asks only for changes).
+# optional: the value may stay empty in a filled manifest.
+# A list or table value is one leaf at its own path; its contents are not checked.
+
+schema = 1
+
+[[key]]
+path = "notification_channel"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "outward_channels"
+type = "list"
+source = "ask"
+optional = true
+note = "Pairs of { channel, message_type }; the owner channel is implicitly pre-approved."
+
+[[key]]
+path = "protected_branches"
+type = "list"
+source = "detect"
+
+[[key]]
+path = "forbidden_remote_hosts"
+type = "list"
+source = "ask"
+optional = true
+
+[[key]]
+path = "ask_commands"
+type = "list"
+source = "ask"
+optional = true
+note = "Entries of { pattern, reason }."
+
+[[key]]
+path = "state_location"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "env_prefix"
+type = "string"
+source = "default"
+default = "TI_"
+
+[[key]]
+path = "naming_guard"
+type = "table"
+source = "ask"
+optional = true
+note = "Table { convention, exceptions } when set; empty when no guard."
+
+[[key]]
+path = "kit_version.kit"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "kit_version.schema"
+type = "integer"
+source = "default"
+default = 1
+
+[[key]]
+path = "capability_map.session_events.native"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "capability_map.session_events.fallback"
+type = "string"
+source = "default"
+default = "charter tells sessions to run the start step"
+
+[[key]]
+path = "capability_map.pre_action_checks.native"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "capability_map.pre_action_checks.fallback"
+type = "string"
+source = "default"
+default = "permission tiers only; guards run as wrappers"
+
+[[key]]
+path = "capability_map.delegates_with_tiers.native"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "capability_map.delegates_with_tiers.fallback"
+type = "string"
+source = "default"
+default = "pass tier on every launch; model-drift report"
+
+[[key]]
+path = "capability_map.scheduled_headless.native"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "capability_map.scheduled_headless.fallback"
+type = "string"
+source = "default"
+default = "OS scheduler running capped headless sessions"
+
+[[key]]
+path = "capability_map.inter_session_messaging.native"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "capability_map.inter_session_messaging.fallback"
+type = "string"
+source = "default"
+default = "claims file and handoff notes"
+
+[[key]]
+path = "capability_map.secret_store.native"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "capability_map.secret_store.fallback"
+type = "string"
+source = "default"
+default = "stdin or the OS keychain at launch; never printed"
+
+[[key]]
+path = "owner.name"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "owner.title"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "owner.timezone"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "owner.production_approver"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "humans"
+type = "list"
+source = "ask"
+note = "Opaque list. roles: owner | production-approver | reviewer | on-call."
+
+[[key]]
+path = "emergency_stop.command"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "emergency_stop.flag_location"
+type = "string"
+source = "ask"
+note = "An unreadable flag counts as set."
+
+[[key]]
+path = "emergency_stop.drill_schedule"
+type = "string"
+source = "default"
+default = "quarterly"
+
+[[key]]
+path = "spend_caps.daily"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "spend_caps.monthly"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "spend_caps.alert_threshold"
+type = "float"
+source = "default"
+default = 0.8
+
+[[key]]
+path = "project.name"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "project.codename"
+type = "string"
+source = "ask"
+optional = true
+
+[[key]]
+path = "project.deadline"
+type = "string"
+source = "ask"
+optional = true
+
+[[key]]
+path = "code_host.organization"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "code_host.issue_ref_pattern"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "repos"
+type = "list"
+source = "detect"
+note = "Opaque list of tables. Per repo: branch_model is rolling or per-issue (asked)."
+
+[[key]]
+path = "merge_policy.no_prompt_repos"
+type = "list"
+source = "ask"
+optional = true
+
+[[key]]
+path = "merge_policy.stamp_gated_repos"
+type = "list"
+source = "ask"
+optional = true
+
+[[key]]
+path = "merge_policy.human_only_workflows"
+type = "list"
+source = "ask"
+optional = true
+
+[[key]]
+path = "nest.start_command"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "nest.ports"
+type = "list"
+source = "detect"
+optional = true
+
+[[key]]
+path = "capacity.heavy_commands"
+type = "list"
+source = "detect"
+optional = true
+
+[[key]]
+path = "capacity.thresholds"
+type = "table"
+source = "detect"
+note = "Opaque table of capacity thresholds, set at setup."
+
+[[key]]
+path = "models.tier_map.light"
+type = "string"
+source = "detect"
+optional = true
+note = "Stays empty while light is not enabled."
+
+[[key]]
+path = "models.tier_map.standard"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "models.tier_map.strong"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "models.light_enabled"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "models.escalation_triggers"
+type = "list"
+source = "default"
+default = ["schema", "authz-or-security", "novel-cross-lane-behavior"]
+
+[[key]]
+path = "models.roles.main_session"
+type = "string"
+source = "default"
+default = "standard"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.archetype.ui"
+type = "string"
+source = "default"
+default = "standard"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.archetype.api"
+type = "string"
+source = "default"
+default = "standard"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.archetype.platform"
+type = "string"
+source = "default"
+default = "standard"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.archetype.design"
+type = "string"
+source = "default"
+default = "standard"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.archetype.docs"
+type = "string"
+source = "default"
+default = "standard"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.archetype.context_refresher"
+type = "string"
+source = "default"
+default = "standard"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.archetype.fleet_analyst"
+type = "string"
+source = "default"
+default = "standard"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.archetype.verifier"
+type = "string"
+source = "default"
+default = "standard"
+choices = ["light", "standard", "strong"]
+note = "Escalates to strong on the escalation triggers."
+
+[[key]]
+path = "models.roles.archetype.data"
+type = "string"
+source = "default"
+default = "strong"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.archetype.infra"
+type = "string"
+source = "default"
+default = "strong"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.archetype.fleet_designer"
+type = "string"
+source = "default"
+default = "strong"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.delegate.search"
+type = "string"
+source = "default"
+default = "standard"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.delegate.general"
+type = "string"
+source = "default"
+default = "standard"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.step.plan_ready"
+type = "string"
+source = "default"
+default = "strong"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.step.cross_lane_scope_lock"
+type = "string"
+source = "default"
+default = "strong"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.step.backlog_planner"
+type = "string"
+source = "default"
+default = "strong"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.step.architecture_decision"
+type = "string"
+source = "default"
+default = "strong"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.step.deep_review_gate"
+type = "string"
+source = "default"
+default = "strong"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.step.security_review"
+type = "string"
+source = "default"
+default = "strong"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.step.log_extraction"
+type = "string"
+source = "default"
+default = "standard"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.step.backlog_scout"
+type = "string"
+source = "default"
+default = "standard"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "models.roles.step.scans"
+type = "string"
+source = "default"
+default = "standard"
+choices = ["light", "standard", "strong"]
+
+[[key]]
+path = "lanes"
+type = "list"
+source = "ask"
+note = "Opaque list. A lane's tier overrides its archetype default; empty tier means the default."
+
+[[key]]
+path = "stamps.families"
+type = "list"
+source = "detect"
+optional = true
+
+[[key]]
+path = "board.location"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "board.omit_at_session_start"
+type = "list"
+source = "default"
+default = ["Backlog", "Decided", "Orphans"]
+
+[[key]]
+path = "board.max_lines"
+type = "integer"
+source = "default"
+default = 150
+
+[[key]]
+path = "board.max_resolved_rows"
+type = "integer"
+source = "default"
+default = 10
+
+[[key]]
+path = "board.resolved_age_days"
+type = "integer"
+source = "default"
+default = 14
+
+[[key]]
+path = "board.archive_location"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "closeout.scratch_retention_days"
+type = "integer"
+source = "default"
+default = 7
+
+[[key]]
+path = "closeout.handoff_retention_days"
+type = "integer"
+source = "default"
+default = 30
+
+[[key]]
+path = "backlog.enabled"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "backlog.classifier"
+type = "list"
+source = "ask"
+optional = true
+note = "Entries of { path_pattern, reason, tier }."
+
+[[key]]
+path = "backlog.caps"
+type = "table"
+source = "ask"
+optional = true
+
+[[key]]
+path = "peers.enabled"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "peers.max_sessions"
+type = "integer"
+source = "default"
+default = 4
+
+[[key]]
+path = "peers.multiplexer"
+type = "string"
+source = "detect"
+optional = true
+note = "Stays empty for solo sessions."
+
+[[key]]
+path = "environments.local.name"
+type = "string"
+source = "default"
+default = "local"
+
+[[key]]
+path = "environments.local.run"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "environments.local.access"
+type = "string"
+source = "default"
+default = "full"
+
+[[key]]
+path = "environments.staging.name"
+type = "string"
+source = "detect"
+optional = true
+note = "Leave empty when there is no staging; agent deploys then stop at local."
+
+[[key]]
+path = "environments.staging.deploy"
+type = "string"
+source = "detect"
+optional = true
+
+[[key]]
+path = "environments.staging.access"
+type = "string"
+source = "default"
+default = "full"
+optional = true
+
+[[key]]
+path = "environments.production.name"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "environments.production.access"
+type = "string"
+source = "default"
+default = "none"
+choices = ["none", "read-only"]
+note = "Production writes always need a human; not configurable."
+
+[[key]]
+path = "environments.production.read_path"
+type = "string"
+source = "detect"
+optional = true
+
+[[key]]
+path = "environments.production.read_commands"
+type = "list"
+source = "detect"
+optional = true
+
+[[key]]
+path = "trackers.code_host"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "trackers.business_tracker"
+type = "string"
+source = "detect"
+optional = true
+
+[[key]]
+path = "trackers.project_mapping"
+type = "table"
+source = "detect"
+optional = true
+
+[[key]]
+path = "trackers.status_map"
+type = "table"
+source = "detect"
+optional = true
+note = "Must cover every internal task and bundle state when a tracker is used."
+
+[[key]]
+path = "trackers.write_policy"
+type = "string"
+source = "default"
+default = "linked-items-only"
+note = "Loosening needs the owner's recorded choice."
+
+[[key]]
+path = "trackers.identity"
+type = "string"
+source = "detect"
+
+[[key]]
+path = "trackers.field_ownership.fleet"
+type = "list"
+source = "default"
+default = ["delivery_state"]
+
+[[key]]
+path = "trackers.field_ownership.tracker"
+type = "list"
+source = "default"
+default = ["priority", "due_date", "assignee", "scope"]
+
+[[key]]
+path = "optimization_run.enabled"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "optimization_run.day"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "optimization_run.time"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "optimization_run.per_run_cap.turns"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "optimization_run.per_run_cap.cost"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "optimization_run.monthly_limit"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "optimization_run.proposal_branch_pattern"
+type = "string"
+source = "default"
+default = "fleet-<date>"
+
+[[key]]
+path = "discipline.playbook"
+type = "string"
+source = "default"
+default = "poteto-mode"
+
+[[key]]
+path = "discipline.auto_load"
+type = "boolean"
+source = "detect"
+
+[[key]]
+path = "discipline.port_location"
+type = "string"
+source = "detect"
+optional = true
+
+[[key]]
+path = "context.session_budget"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "context.lane_budget"
+type = "string"
+source = "ask"
+
+[[key]]
+path = "context.handoff_threshold"
+type = "float"
+source = "default"
+default = 0.8
+
+[[key]]
+path = "modules.roster"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "modules.model_and_spend"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "modules.peers"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "modules.branching"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "modules.backlog"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "modules.capacity"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "modules.push_checks"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "modules.naming_guard"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "modules.compaction_checkpoint"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "modules.context_cards"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "modules.scheduled_ops"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "modules.tracker_sync"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "modules.governance_as_code"
+type = "boolean"
+source = "ask"
+
+[[key]]
+path = "modules.alert_triage"
+type = "boolean"
+source = "ask"

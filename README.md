@@ -20,7 +20,10 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 | Path | What it holds |
 |---|---|
 | `docs/rationale/` | One file per area (01–19). Start at [docs/rationale/00-overview.md](docs/rationale/00-overview.md); the build plan is [docs/rationale/17-adoption-map.md](docs/rationale/17-adoption-map.md). |
-| `templates/` | `manifest.template.yaml`, the commented per-project manifest with every key and default. |
+| `templates/` | `manifest.template.toml`, the commented per-project manifest with every key and default. |
+| `core/` | `schema/manifest-rules.toml` (source, type, default and choices for every manifest key) and `rules/registry.toml` (the canonical core rules). |
+| `tools/` | `validate.py` checks the manifest template, a filled manifest and the rules registry. Python 3.11+, standard library only. |
+| `tests/` | Unit tests for the validator and a filled manifest fixture. |
 | `scripts/` | `check.sh` checks the docs; `build-bundle.sh` builds the single-file bundle. |
 | `dist/` | `ti-workspace-kit.md`, everything in one file for agents that take a single document. |
 | [HANDOFF.md](HANDOFF.md) | The builder brief for turning the guidelines into an installable kit. |
@@ -40,7 +43,7 @@ Run from the repo root:
 
 ```sh
 scripts/build-bundle.sh   # rebuild the bundle in dist/ from the sources
-scripts/check.sh          # banned terms, links, area headings, bundle freshness
+scripts/check.sh          # banned terms, links, area headings, bundle freshness, data shapes, tests
 ```
 
 `check.sh` exits non-zero on any failure. Rebuild the bundle before committing doc changes.

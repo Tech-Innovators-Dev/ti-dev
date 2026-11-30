@@ -36,7 +36,7 @@ The kit is at <kit-path>.
           threshold 0.8
       Always ask for spend caps and approvers; they have no default.
    d. Generate native config for your framework plus a filled manifest
-      from <kit-path>/templates/manifest.template.yaml (or the manifest
+      from <kit-path>/templates/manifest.template.toml (or the manifest
       section of ti-workspace-kit.md in dist/). Merge with any
       existing agent config; never overwrite hand edits silently.
    e. Verify. Generate and run the verify step: every enabled guard's

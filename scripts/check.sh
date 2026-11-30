@@ -4,7 +4,8 @@
 #   2. every relative .md link resolves
 #   3. area files have the six headings in order
 #   4. dist/ matches a fresh build
-#   5. manifest template has the board bounding and closeout keys
+#   5. manifest template and rules registry validate, and the unit tests pass
+#      (python3 3.11 or newer)
 set -u
 LC_ALL=C
 export LC_ALL
@@ -15,7 +16,7 @@ fail=0
 tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/ti-check.XXXXXX") || exit 2
 trap 'rm -rf "$tmpdir"' EXIT INT TERM
 
-targets="HANDOFF.md README.md BOOTSTRAP.md CHANGELOG.md docs templates dist"
+targets="HANDOFF.md README.md BOOTSTRAP.md CHANGELOG.md docs templates dist core tools tests"
 
 # 1. Banned terms. Scans only the platform-neutral layers listed in $targets.
 # Platform adapters (adapters/, added in a later phase) are exempt by design,
@@ -31,7 +32,7 @@ swappiness
 jira
 monday
 EOF
-if grep -rniE -f "$tmpdir/banned" $targets > "$tmpdir/hits" 2>/dev/null; then
+if grep -rniEI --exclude-dir=__pycache__ -f "$tmpdir/banned" $targets > "$tmpdir/hits" 2>/dev/null; then
   echo "FAIL banned terms:"
   sed 's/^/  /' "$tmpdir/hits" | cut -c1-160
   fail=1
@@ -78,19 +79,25 @@ else
   fail=1
 fi
 
-# 5. Board bounding keys in the manifest template. The kit ships no board file,
-# so the board size lint itself is generated at setup (docs/rationale/10).
-missing_keys=""
-for k in max_lines max_resolved_rows resolved_age_days archive_location; do
-  grep -qE "^  $k:" templates/manifest.template.yaml || missing_keys="$missing_keys $k"
-done
-for k in scratch_retention_days handoff_retention_days; do
-  grep -qE "^  $k:" templates/manifest.template.yaml || missing_keys="$missing_keys $k"
-done
-if [ -n "$missing_keys" ]; then
-  echo "FAIL board keys: manifest template lacks:$missing_keys"; fail=1
+# 5. Data shapes and tests. Standard-library Python only (tomllib needs 3.11).
+if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
+  echo "check: python3 3.11 or newer is required (tomllib)" >&2
+  exit 2
+fi
+if python3 tools/validate.py template > "$tmpdir/out" 2>&1; then
+  cat "$tmpdir/out"
 else
-  echo "ok   board keys: manifest template has the board bounding and closeout keys"
+  cat "$tmpdir/out"; fail=1
+fi
+if python3 tools/validate.py registry > "$tmpdir/out" 2>&1; then
+  cat "$tmpdir/out"
+else
+  cat "$tmpdir/out"; fail=1
+fi
+if python3 -m unittest discover -s tests -q > "$tmpdir/out" 2>&1; then
+  echo "ok   tests: unit tests pass"
+else
+  echo "FAIL tests:"; sed 's/^/  /' "$tmpdir/out"; fail=1
 fi
 
 if [ "$fail" -ne 0 ]; then echo "check: FAILED"; exit 1; fi

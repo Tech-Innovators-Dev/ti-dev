@@ -10,6 +10,14 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 - `scripts/check.sh` documents that the banned-term scan covers only the platform-neutral layers; platform adapters will be exempt.
 - No version bump: versioning resumes when the project goes public.
 
+### Repackaging phase 2: data shape
+- The manifest template is now TOML (`templates/manifest.template.toml`). Keys, defaults and comments are unchanged; an unfilled value is an empty string.
+- `core/schema/manifest-rules.toml` declares each manifest key's type, source (ask, detect or default), default, optional flag and closed value set. It replaces the `[detect]`, `[ask]` and `[default]` comment markers.
+- `core/rules/registry.toml` holds the first seven core rules, each pointing at the rationale file that owns it.
+- `tools/validate.py` checks the template, a filled manifest and the registry using only the Python 3.11 standard library; `tests/` covers it.
+- `scripts/check.sh` runs the validators and unit tests in place of the board-key grep, and scans `core`, `tools` and `tests` for banned terms. The bundle carries the TOML template.
+- Rationale 12 and 17 now say lanes get their archetype's default tier, which a lane's own optional `tier` overrides.
+
 ## 0.1.4 (2026-10-23)
 
 ### Merged-branch deletion and learning from outcomes

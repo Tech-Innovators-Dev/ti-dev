@@ -1,0 +1,239 @@
+# ti-workspace manifest template (kit 0.1.4, schema 1)
+#
+# One per-project manifest replaces every hard-coded list. Every guard, tool
+# and template reads it. Keys and meanings: docs/rationale/17-adoption-map.md.
+#
+# Where each key's value comes from (detect, ask or default), its type, the
+# keys that may stay empty and the closed value sets are declared in
+# core/schema/manifest-rules.toml. Empty strings mean "not filled in yet".
+# Check a filled manifest with: python3 tools/validate.py manifest <path>
+# Store this file in the workspace config location your platform uses.
+# Never put secret values here; reference the platform's secret store.
+
+# Top-level keys come first: TOML ends them at the first table header.
+notification_channel = ""         # one owner channel for "waiting on you" and incidents
+
+outward_channels = []             # pre-approved pairs; everything else asks.
+                                  # The owner notification channel is implicitly pre-approved (docs/rationale/19).
+# outward_channels = [{ channel = "", message_type = "" }]
+
+protected_branches = ["main"]
+
+forbidden_remote_hosts = []
+
+ask_commands = []                 # patterns that always need the owner
+# ask_commands = [{ pattern = "", reason = "" }]
+
+state_location = ""               # workspace state directory
+env_prefix = "TI_"
+
+# Shape when set: { convention = "", exceptions = [] }
+naming_guard = ""
+
+[kit_version]
+kit = "0.1.4"                     # installed kit version
+schema = 1                        # manifest schema version
+
+[capability_map]                  # native support per role, plus fallback
+session_events = { native = "", fallback = "charter tells sessions to run the start step" }
+pre_action_checks = { native = "", fallback = "permission tiers only; guards run as wrappers" }
+delegates_with_tiers = { native = "", fallback = "pass tier on every launch; model-drift report" }
+scheduled_headless = { native = "", fallback = "OS scheduler running capped headless sessions" }
+inter_session_messaging = { native = "", fallback = "claims file and handoff notes" }
+secret_store = { native = "", fallback = "stdin or the OS keychain at launch; never printed" }
+
+[owner]
+name = ""
+title = ""
+timezone = ""
+production_approver = ""
+
+# Approvers registry; identity = platform identity.
+# roles: owner | production-approver | reviewer | on-call
+[[humans]]
+name = ""
+identity = ""
+roles = ["owner", "production-approver"]
+
+[emergency_stop]                  # any listed human triggers; only the owner lifts
+command = ""
+flag_location = ""                # unreadable flag counts as set
+drill_schedule = "quarterly"
+
+[spend_caps]                      # all fleet work: interactive, delegated, scheduled
+daily = ""
+monthly = ""
+alert_threshold = 0.8
+
+[project]
+name = ""
+codename = ""
+deadline = ""
+
+[code_host]
+organization = ""
+issue_ref_pattern = "<repo>#N"
+
+# Branch model is asked; the rest is detected.
+[[repos]]
+name = ""
+path = ""
+primary_branch = "main"
+branch_model = "rolling"          # rolling | per-issue
+rolling_branch = ""
+hosts_nest = false
+apply_before_merge = false
+# push_checks are derived from CI, in CI order.
+push_checks = [{ name = "", command = "", fix_hint = "", requires = "" }]
+
+[merge_policy]
+no_prompt_repos = []              # fleet-proposal PRs are never listed here
+stamp_gated_repos = []
+human_only_workflows = []
+
+[nest]
+start_command = ""
+ports = []
+
+[capacity]                        # machine size; thresholds are a table
+heavy_commands = []
+thresholds = ""
+
+[models.tier_map]                 # available models, mapped by setup
+light = ""                        # off unless enabled below
+standard = ""                     # mid-size model; the default tier
+strong = ""
+
+[models]
+light_enabled = false             # opt-in for mechanical, high-volume steps only
+escalation_triggers = [           # a standard call moves to strong
+  "schema",
+  "authz-or-security",
+  "novel-cross-lane-behavior",
+]
+
+# Shipped defaults (docs/rationale/12); setup asks only for changes.
+# archetype.* sets the default tier for every lane of that archetype;
+# a lane's own tier (lanes[].tier) overrides it.
+[models.roles]
+main_session = "standard"
+"archetype.ui" = "standard"
+"archetype.api" = "standard"
+"archetype.platform" = "standard"
+"archetype.design" = "standard"
+"archetype.docs" = "standard"
+"archetype.context_refresher" = "standard"
+"archetype.fleet_analyst" = "standard"
+"archetype.verifier" = "standard"  # routine stamps; escalates to strong on triggers
+"archetype.data" = "strong"
+"archetype.infra" = "strong"
+"archetype.fleet_designer" = "strong"
+"delegate.search" = "standard"
+"delegate.general" = "standard"
+"step.plan_ready" = "strong"
+"step.cross_lane_scope_lock" = "strong"
+"step.backlog_planner" = "strong"
+"step.architecture_decision" = "strong"
+"step.deep_review_gate" = "strong"
+"step.security_review" = "strong"
+"step.log_extraction" = "standard"  # light if enabled
+"step.backlog_scout" = "standard"   # light if enabled
+"step.scans" = "standard"           # light if enabled
+
+# Lanes come from archetypes; setup trims them and asks for personas.
+# An empty tier means the archetype default.
+[[lanes]]
+name = ""
+archetype = ""
+owns = []
+persona = ""
+tier = ""
+
+[stamps]                          # from repo surfaces
+families = []
+# escalation: uses models.escalation_triggers (one list)
+
+[board]
+location = ""
+omit_at_session_start = ["Backlog", "Decided", "Orphans"]
+max_lines = 150                   # size limit for the living board; lint fails above it
+max_resolved_rows = 10            # resolved rows kept before archiving
+resolved_age_days = 14            # archive resolved items older than this
+archive_location = ""             # dated archive files beside the board; never deleted
+
+[closeout]                        # task closeout and workspace cleanup (docs/rationale/09)
+scratch_retention_days = 7        # scratch and cache files older than this are cleanup findings
+handoff_retention_days = 30       # picked-up handoffs older than this are cleanup findings
+
+[backlog]                         # enabled with parallel sessions
+enabled = false
+classifier = []                   # [{ path_pattern = "", reason = "", tier = "standard" }]
+caps = {}
+
+[peers]                           # solo or parallel sessions
+enabled = false
+max_sessions = 4
+multiplexer = ""
+
+[environments.local]
+name = "local"
+run = ""
+access = "full"
+
+[environments.staging]            # leave empty if none; agent deploys then stop at local
+name = ""
+deploy = ""                       # allowed without asking; pinned to the staging target
+access = "full"
+
+[environments.production]
+name = ""
+access = "none"                   # none (default) | read-only
+read_path = ""                    # e.g. a read-only database role or replica
+read_commands = []
+# Production writes always need explicit human approval. Not configurable.
+
+[trackers]                        # trackers in use; mapping and policy are asked
+code_host = ""
+business_tracker = ""             # empty if none
+project_mapping = {}
+status_map = {}                   # must cover every internal task and bundle state
+write_policy = "linked-items-only"  # loosening needs the owner's recorded choice
+identity = ""                     # least-privilege tracker identity
+
+[trackers.field_ownership]
+fleet = ["delivery_state"]
+tracker = ["priority", "due_date", "assignee", "scope"]
+
+[optimization_run]                # enable (recommended), schedule, budget
+enabled = true
+day = ""                          # weekday
+time = ""
+per_run_cap = { turns = "", cost = "" }
+monthly_limit = ""
+proposal_branch_pattern = "fleet-<date>"
+
+[discipline]                      # platform version or port; enabling is asked
+playbook = "poteto-mode"
+auto_load = true
+port_location = ""
+
+[context]
+session_budget = ""
+lane_budget = ""
+handoff_threshold = 0.8
+
+[modules]                         # Core is always on
+roster = true
+model_and_spend = true
+peers = false
+branching = true
+backlog = false
+capacity = false
+push_checks = true
+naming_guard = false
+compaction_checkpoint = true
+context_cards = true
+scheduled_ops = true
+tracker_sync = false
+governance_as_code = false
+alert_triage = false
