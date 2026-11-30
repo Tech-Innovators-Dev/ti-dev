@@ -1,12 +1,18 @@
-# Setup question bank. Setup asks these in file order, skipping a question
-# whose `requires` conditions do not all hold or whose key inventory already
-# filled from its `detect` signal. Checked by tools/validate.py questions.
+# Setup question bank. Setup asks these in file order. It skips a question
+# whose `requires` conditions do not all hold, and a question whose key
+# analysis filled from its `detect` signal, unless the question sets
+# confirm = true: then the detected value pre-fills the answer and the
+# question is still asked. Checked by tools/validate.py questions.
 #
 # Fields: id, key (a manifest path with source = "ask" in
 # core/schema/manifest-rules.toml), prompt, why, rationale, and either
 # options (2-4 { value, label } tables) with recommended, or free = true with
-# an optional recommended suggestion. requires: "path = value" conditions.
-# detect: the signal that lets inventory fill the key and skip the question.
+# an optional recommended suggestion. Keys with a closed value set (booleans,
+# choices) always get options. requires: "path = value" conditions; they
+# include every condition the key's rule requires. detect: the signal that
+# lets analysis fill the key. confirm: ask even when detect filled it.
+# A skipped question leaves its key empty (a boolean stays false); the
+# manifest check accepts that while the key's own requires do not hold.
 #
 # Every ask key is the key of exactly one question or is listed in not_asked.
 
@@ -114,7 +120,7 @@ rationale = "docs/rationale/10-board-and-backlog-engine.md"
 [[question]]
 id = "spend-cap-daily"
 key = "spend_caps.daily"
-prompt = "What is the daily spend cap for all fleet work?"
+prompt = "What is the daily spend cap for all fleet work, as an amount in your billing currency?"
 free = true
 why = "The cap has no default; at the cap new launches ask and headless runs stop."
 rationale = "docs/rationale/12-model-policy-and-spend.md"
@@ -122,7 +128,7 @@ rationale = "docs/rationale/12-model-policy-and-spend.md"
 [[question]]
 id = "spend-cap-monthly"
 key = "spend_caps.monthly"
-prompt = "What is the monthly spend cap for all fleet work?"
+prompt = "What is the monthly spend cap for all fleet work, as an amount in your billing currency?"
 free = true
 why = "The cap has no default; alerts fire at the alert threshold of each cap."
 rationale = "docs/rationale/12-model-policy-and-spend.md"
@@ -130,7 +136,7 @@ rationale = "docs/rationale/12-model-policy-and-spend.md"
 [[question]]
 id = "context-session-budget"
 key = "context.session_budget"
-prompt = "What context budget should a main session use before it hands off?"
+prompt = "How many tokens of context may a main session use before it writes a handoff and starts fresh?"
 free = true
 why = "Near the handoff threshold of this budget a session writes a handoff instead of compacting."
 detect = "the context window of the model mapped to the standard tier"
@@ -139,7 +145,7 @@ rationale = "docs/rationale/13-context-cards-and-memory.md"
 [[question]]
 id = "context-lane-budget"
 key = "context.lane_budget"
-prompt = "What context budget should a specialist lane use?"
+prompt = "How many tokens of context may a specialist lane use?"
 free = true
 why = "Lanes hand off or return early near this budget."
 detect = "the context window of the model mapped to the standard tier"
@@ -158,6 +164,7 @@ options = [
 recommended = false
 why = "A small project works well with one session; lanes pay off when areas have separate owners."
 detect = "several distinct surfaces, such as front-end, API, migrations and infrastructure directories"
+confirm = true
 rationale = "docs/rationale/02-roster-and-agents.md"
 
 [[question]]
@@ -193,19 +200,20 @@ options = [
   { value = true, label = "Yes, add branching and cleanup" },
 ]
 recommended = false
-why = "Worth it once several repos or sessions share one pipeline."
+why = "Turning it on enables rolling branches, the pull request ledger and a branch model per repo; off, every repo uses one branch per issue."
 detect = "several repos, or branch protection on the primary branch"
 rationale = "docs/rationale/09-branching-and-cleanup.md"
 
 [[question]]
 id = "module-backlog"
 key = "modules.backlog"
-prompt = "Run the backlog engine (bundles, plans, seals) or keep just the board?"
+prompt = "Run the backlog engine (it groups tasks into planned bundles and checks each bundle before review) or keep just the board?"
 options = [
   { value = false, label = "Just the board" },
   { value = true, label = "Run the backlog engine" },
 ]
 recommended = false
+requires = ["modules.peers = true"]
 why = "The engine pays off with parallel sessions; the board alone suits a solo project."
 rationale = "docs/rationale/10-board-and-backlog-engine.md"
 
@@ -218,7 +226,8 @@ options = [
   { value = true, label = "Yes, add admission and slots" },
 ]
 recommended = false
-why = "Needed on a shared host or with parallel sessions; a laptop with one session rarely needs it."
+requires = ["modules.peers = true"]
+why = "Needed with parallel sessions on one host; a single session rarely needs it."
 rationale = "docs/rationale/11-capacity-and-admission.md"
 
 [[question]]
@@ -232,6 +241,7 @@ options = [
 recommended = false
 why = "Catches lint failures before CI; checks are derived from the CI definitions."
 detect = "lint or format steps in the CI workflow definitions"
+confirm = true
 rationale = "docs/rationale/06-guards-and-session-events.md"
 
 [[question]]
@@ -245,6 +255,7 @@ options = [
 recommended = false
 why = "Only useful when the project has schema files and a convention to keep."
 detect = "migration or schema directories with a consistent column naming convention"
+confirm = true
 rationale = "docs/rationale/06-guards-and-session-events.md"
 
 [[question]]
@@ -326,11 +337,12 @@ rationale = "docs/rationale/15-scheduled-ops-and-governance.md"
 [[question]]
 id = "lanes"
 key = "lanes"
-prompt = "Confirm or trim the proposed lanes: name, archetype, owned paths, persona and optional tier."
+prompt = "Confirm or trim the proposed lanes: name, role type (such as UI, API, data or infra), owned paths, persona and optional tier."
 free = true
 requires = ["modules.roster = true"]
-why = "Each lane owns one area; a lane's tier overrides its archetype default."
+why = "Each lane owns one area; a lane's own tier overrides the default for its role type."
 detect = "front-end, API, migration, infrastructure, native, docs and design paths, proposed as lanes"
+confirm = true
 rationale = "docs/rationale/02-roster-and-agents.md"
 
 [[question]]
@@ -349,22 +361,23 @@ rationale = "docs/rationale/12-model-policy-and-spend.md"
 [[question]]
 id = "no-prompt-merges"
 key = "merge_policy.no_prompt_repos"
-prompt = "Which repos may merge MERGE-READY pull requests into their primary branch without asking?"
+prompt = "Which repos may merge a fully verified pull request into their primary branch without asking?"
 free = true
 recommended = []
 requires = ["modules.branching = true"]
-why = "Every other merge asks; the recommendation keeps every merge behind a prompt."
+why = "Every other merge asks, and fleet-proposal pull requests never go on this list (rule humans-merge-fleet-proposals); the recommendation keeps every merge behind a prompt."
 rationale = "docs/rationale/04-rules.md"
 
 [[question]]
 id = "stamp-gated-repos"
 key = "merge_policy.stamp_gated_repos"
-prompt = "Which repos apply before merge and merge only once the applied stamp is recorded?"
+prompt = "Which repos apply their change to the environment first and merge only after the apply is recorded at that commit?"
 free = true
 recommended = []
 requires = ["modules.branching = true"]
 why = "Infrastructure repos merge only at the applied tip so the primary branch equals the live environment."
 detect = "an infrastructure-as-code repo"
+confirm = true
 rationale = "docs/rationale/05-ship-bar-and-stamps.md"
 
 [[question]]
@@ -444,7 +457,7 @@ rationale = "docs/rationale/15-scheduled-ops-and-governance.md"
 [[question]]
 id = "optimization-run-cost"
 key = "optimization_run.per_run_cap.cost"
-prompt = "What may one optimization run cost at most?"
+prompt = "What may one optimization run cost at most, as an amount in your billing currency?"
 free = true
 requires = ["modules.scheduled_ops = true", "optimization_run.enabled = true"]
 why = "Every headless run has a budget cap; it has no default."
@@ -453,7 +466,7 @@ rationale = "docs/rationale/15-scheduled-ops-and-governance.md"
 [[question]]
 id = "optimization-run-monthly-limit"
 key = "optimization_run.monthly_limit"
-prompt = "What is the monthly spend limit for optimization runs?"
+prompt = "What is the monthly spend limit for optimization runs, as an amount in your billing currency?"
 free = true
 requires = ["modules.scheduled_ops = true", "optimization_run.enabled = true"]
 why = "The run skips once the monthly limit is reached; it has no default."
@@ -467,4 +480,5 @@ free = true
 requires = ["modules.naming_guard = true"]
 why = "The guard blocks names that break the convention and exempts legacy paths."
 detect = "the convention most existing migration columns follow"
+confirm = true
 rationale = "docs/rationale/06-guards-and-session-events.md"

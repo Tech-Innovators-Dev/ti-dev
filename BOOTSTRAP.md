@@ -15,17 +15,21 @@ The kit is at <kit-path>.
    not files. For each role, choose your framework's native mechanism.
    Record a platform capability map: native or not, and the fallback.
 
-3. Follow the setup flow in docs/rationale/17:
+3. Run setup in these steps (docs/rationale/17 explains them; the questions
+   themselves come only from the question bank in step c):
    a. Analyze, read-only. Repos, languages, CI checks, deploy workflows,
       environments, branch protection, existing agent config, available
       models, secret store, trackers in use. Change nothing yet.
    b. Propose on one screen: roster, modules, branch model, push checks,
       stamps, and the model tier per role. Mark each item "detected" or
-      "assumed".
+      "assumed". The owner confirms detected values and shipped defaults
+      here.
    c. Ask only what analysis cannot settle, from the question bank at
       <kit-path>/core/questions.toml. Go in file order. Skip a question
       when its "requires" conditions do not all hold, or when analysis
-      filled its key from the "detect" signal. Show the options with the
+      filled its key from the "detect" signal, unless the question has
+      confirm = true: then pre-fill the detected value and still ask.
+      A skipped question leaves its key empty. Show the options with the
       recommended one first, and its "why" line. Do not invent questions;
       list anything the bank does not cover under Left open.
       Keys whose source is "default" in

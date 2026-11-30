@@ -24,15 +24,69 @@ TYPES = ("string", "integer", "float", "boolean", "list", "table")
 SOURCES = ("ask", "detect", "default")
 KINDS = ("prompt", "skill", "tool", "config", "docs")
 REGISTRY_FIELDS = ("id", "title", "text", "kind", "module", "rationale")
-RULE_FIELDS = ("path", "type", "source", "default", "optional", "choices", "note")
-QUESTION_FIELDS = ("id", "key", "prompt", "options", "free", "recommended", "why", "requires", "detect", "rationale")
+RULE_FIELDS = ("path", "type", "source", "default", "optional", "choices", "note", "requires")
+QUESTION_FIELDS = (
+    "id", "key", "prompt", "options", "free", "recommended", "why", "requires", "detect", "confirm", "rationale",
+)
 QUESTION_TEXT_FIELDS = ("id", "key", "prompt", "why", "rationale")
 QUESTIONS_TOP = ("schema", "question", "not_asked")
-# A requires condition: "path = value", value in TOML literal form.
-CONDITION = re.compile(r"^\s*([A-Za-z0-9_.-]+)\s*=\s*(\S.*?)\s*$")
+# A requires condition: "path = value", value in TOML literal form, on one line.
+CONDITION = re.compile(r"[ \t]*([A-Za-z0-9_.-]+)[ \t]*=[ \t]*([^\s#][^\n\r#]*?)[ \t]*")
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # A rule reference in rationale prose: rule `some-id` (or Rule `some-id`).
 RULE_REF = re.compile(r"\b[Rr]ule `([^`\n]+)`")
+
+
+def _schema_ok(data):
+    # The integer 1 only: not true, not 1.0.
+    return type(data.get("schema")) is int and data["schema"] == 1
+
+
+def _parse_condition(cond):
+    """Return (path, value) for a "path = value" condition, or None if it does not parse."""
+    m = CONDITION.fullmatch(cond) if isinstance(cond, str) else None
+    if not m:
+        return None
+    path, literal = m.groups()
+    try:
+        parsed = tomllib.loads(f"v = {literal}")
+    except (tomllib.TOMLDecodeError, RecursionError):
+        return None
+    return path, parsed["v"]
+
+
+def _check_conditions(label, conds, by_path, own_path):
+    """Check a requires array. Return (errors, [(path, value), ...] for the valid ones)."""
+    if not isinstance(conds, list):
+        return [f"{label}: requires must be an array of strings"], []
+    errors, parsed = [], []
+    for cond in conds:
+        pv = _parse_condition(cond)
+        if pv is None:
+            errors.append(f"{label}: requires {cond!r} is not 'path = value' with a readable value")
+            continue
+        path, value = pv
+        rule = by_path.get(path)
+        if rule is None:
+            errors.append(f"{label}: requires path {path!r} is not a manifest key")
+            continue
+        if path == own_path:
+            errors.append(f"{label}: requires its own key {path!r}")
+        if not _type_ok(value, rule.get("type")):
+            errors.append(f"{label}: requires {cond!r}: value is not a {rule.get('type')}")
+        elif "choices" in rule and value not in rule["choices"]:
+            errors.append(f"{label}: requires {cond!r}: value not in {rule['choices']}")
+        parsed.append((path, value))
+    return errors, parsed
+
+
+def _holds(conds, values):
+    """True when every parsable condition holds in values (strict equality)."""
+    for cond in conds if isinstance(conds, list) else []:
+        pv = _parse_condition(cond)
+        if pv is not None and not (pv[0] in values and _same_value(values[pv[0]], pv[1])):
+            return False
+    return True
 
 
 def load_toml(path):
@@ -107,7 +161,8 @@ def template_leaves(manifest, rules):
 
 def _check_rules_shape(rules):
     errors = _array_error(rules, "key", "rules")
-    if rules.get("schema") != 1:
+    by_path = _rule_map(rules)
+    if not _schema_ok(rules):
         errors.append("rules: schema must be 1")
     entries = _entries(rules, "key")
     counts = Counter(r["path"] for r in _keyed(rules))
@@ -127,6 +182,8 @@ def _check_rules_shape(rules):
             errors.append(f"rules: {path}: bad source {r.get('source')!r}")
         if r.get("source") == "default" and "default" not in r:
             errors.append(f"rules: {path}: source default needs a default value")
+        if "requires" in r:
+            errors += _check_conditions(f"rules: {path}", r["requires"], by_path, r.get("path"))[0]
     return errors
 
 
@@ -146,7 +203,7 @@ def _check_values(values, rules, filled):
             if value != rule.get("default") or type(value) is not type(rule.get("default")):
                 errors.append(f"{path}: value {value!r} differs from default {rule.get('default')!r}")
                 continue
-        elif empty and (not filled or rule.get("optional")):
+        elif empty and (not filled or rule.get("optional") or not _holds(rule.get("requires", []), values)):
             continue
         elif empty:
             errors.append(f"{path}: required {source} value is empty")
@@ -187,9 +244,12 @@ def _rationale_refs(repo_root):
 
 def _rationale_target(repo_root, rationale):
     """Return the resolved rationale file, or None if it is not a file under docs/rationale/."""
-    allowed = (Path(repo_root) / "docs" / "rationale").resolve()
-    target = (Path(repo_root) / rationale).resolve()
-    return target if target.is_relative_to(allowed) and target.is_file() else None
+    try:
+        allowed = (Path(repo_root) / "docs" / "rationale").resolve()
+        target = (Path(repo_root) / rationale).resolve()
+        return target if target.is_relative_to(allowed) and target.is_file() else None
+    except (ValueError, OSError):  # an embedded null byte, an unusable path
+        return None
 
 
 def _same_value(a, b):
@@ -207,7 +267,7 @@ def check_registry(registry, repo_root, rules=None):
     modules = manifest_modules(rules)
     refs = list(_rationale_refs(repo_root))
     errors = []
-    if registry.get("schema") != 1:
+    if not _schema_ok(registry):
         errors.append("registry: schema must be 1")
     errors += _array_error(registry, "rule", "registry")
     entries = _entries(registry, "rule")
@@ -285,36 +345,24 @@ def _check_options(label, q, rule):
     return errors
 
 
-def _check_requires(label, requires, by_path, position, index):
-    if not isinstance(requires, list):
-        return [f"{label}: requires must be an array of strings"]
-    errors = []
-    for cond in requires:
-        m = CONDITION.match(cond) if isinstance(cond, str) else None
-        if not m:
-            errors.append(f"{label}: requires {cond!r} is not 'path = value'")
-            continue
-        path, literal = m.groups()
-        try:
-            value = tomllib.loads(f"v = {literal}")["v"]
-        except tomllib.TOMLDecodeError:
-            errors.append(f"{label}: requires {cond!r} has an unreadable value")
-            continue
-        rule = by_path.get(path)
-        if rule is None:
-            errors.append(f"{label}: requires path {path!r} is not a manifest key")
-            continue
-        if not _type_ok(value, rule.get("type")):
-            errors.append(f"{label}: requires {cond!r}: value is not a {rule.get('type')}")
+def _check_requires(label, requires, by_path, position, index, key_rule):
+    errors, parsed = _check_conditions(label, requires, by_path, None)
+    for path, _ in parsed:
         if path in position and position[path] >= index:
-            errors.append(f"{label}: requires {path!r}, which is asked later")
+            errors.append(f"{label}: requires {path!r}, which is not asked earlier")
+    if key_rule is not None and isinstance(key_rule.get("requires"), list):
+        mine = {(p, type(v), repr(v)) for p, v in parsed}
+        for cond in key_rule["requires"]:
+            pv = _parse_condition(cond)
+            if pv is not None and (pv[0], type(pv[1]), repr(pv[1])) not in mine:
+                errors.append(f"{label}: requires lacks {cond!r} from its key's rule")
     return errors
 
 
 def check_questions(bank, rules, repo_root):
     """Check the question bank against the manifest rules and the rationale files."""
     errors = _array_error(bank, "question", "questions")
-    if bank.get("schema") != 1:
+    if not _schema_ok(bank):
         errors.append("questions: schema must be 1")
     for field in sorted(bank.keys() - set(QUESTIONS_TOP)):
         errors.append(f"questions: unknown top-level field {field!r}")
@@ -358,12 +406,19 @@ def check_questions(bank, rules, repo_root):
             errors.append(f"{label}: set exactly one of options or free = true")
         if has_options:
             errors += _check_options(label, q, rule)
+        if free and rule is not None and (rule.get("type") == "boolean" or "choices" in rule):
+            errors.append(f"{label}: key {key!r} has a closed value set; give options, not free")
         elif free and "recommended" in q and rule is not None and not _type_ok(q["recommended"], rule.get("type")):
             errors.append(f"{label}: recommended {q['recommended']!r} is not a {rule.get('type')}")
-        if "requires" in q:
-            errors += _check_requires(label, q["requires"], by_path, position, i)
+        if "requires" in q or (rule is not None and "requires" in rule):
+            errors += _check_requires(label, q.get("requires", []), by_path, position, i, rule)
         if "detect" in q and (not isinstance(q["detect"], str) or not q["detect"].strip()):
             errors.append(f"{label}: detect must be a non-empty string")
+        if "confirm" in q:
+            if q["confirm"] is not True:
+                errors.append(f"{label}: confirm must be true when present")
+            if "detect" not in q:
+                errors.append(f"{label}: confirm needs detect")
         rationale = q.get("rationale")
         if isinstance(rationale, str) and rationale and _rationale_target(repo_root, rationale) is None:
             errors.append(f"{label}: rationale file {rationale!r} not found under docs/rationale/")
@@ -415,6 +470,9 @@ def main(argv):
             return _report(f"{QUESTIONS_PATH} matches {RULES_PATH}", errors)
     except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
         print(f"validate: {exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:  # malformed input the checks did not anticipate; never a traceback
+        print(f"validate: malformed input ({type(exc).__name__}: {exc})", file=sys.stderr)
         return 2
     print(__doc__.strip().split("\n\n")[1], file=sys.stderr)
     return 2

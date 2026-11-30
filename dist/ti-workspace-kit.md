@@ -116,17 +116,21 @@ The kit is at <kit-path>.
    not files. For each role, choose your framework's native mechanism.
    Record a platform capability map: native or not, and the fallback.
 
-3. Follow the setup flow in docs/rationale/17:
+3. Run setup in these steps (docs/rationale/17 explains them; the questions
+   themselves come only from the question bank in step c):
    a. Analyze, read-only. Repos, languages, CI checks, deploy workflows,
       environments, branch protection, existing agent config, available
       models, secret store, trackers in use. Change nothing yet.
    b. Propose on one screen: roster, modules, branch model, push checks,
       stamps, and the model tier per role. Mark each item "detected" or
-      "assumed".
+      "assumed". The owner confirms detected values and shipped defaults
+      here.
    c. Ask only what analysis cannot settle, from the question bank at
       <kit-path>/core/questions.toml. Go in file order. Skip a question
       when its "requires" conditions do not all hold, or when analysis
-      filled its key from the "detect" signal. Show the options with the
+      filled its key from the "detect" signal, unless the question has
+      confirm = true: then pre-fill the detected value and still ask.
+      A skipped question leaves its key empty. Show the options with the
       recommended one first, and its "why" line. Do not invent questions;
       list anything the bank does not cover under Left open.
       Keys whose source is "default" in
@@ -1495,11 +1499,11 @@ One per-project manifest replaces every hard-coded list. Conceptual keys:
 
 ## Modules, in ship order
 
-1. **Core.** Charter and router templates; poteto-mode auto-load at the first implementation prompt; context management ([13](#kit-docs-rationale-13-context-cards-and-memory)); process procedures (plan-then-implement, scope-lock, needs-owner-decision, board, handoff, new-session, merge-ready-checklist, verify-ship-gate, lane-handoffs); rules (leave-it-clean, environment-access, trust-boundary, code-host writes, workspace search); repo-safety guard, code-host write guard, model-drift guard, secret-scan guard and the session-start event, on one shell parser; emergency stop (stop command, stop flag read by every write guard); owner notification channel; incident procedure ([19](#kit-docs-rationale-19-security-trust-and-incidents)); permission tiers; the fleet ledger with its approval log; workspace linter.
+1. **Core.** Charter and router templates; poteto-mode auto-load at the first implementation prompt; context management ([13](#kit-docs-rationale-13-context-cards-and-memory)); process procedures (plan-then-implement, scope-lock, needs-owner-decision, board, handoff, new-session, merge-ready-checklist, verify-ship-gate, lane-handoffs, closeout with its workspace cleanup); rules (leave-it-clean, environment-access, trust-boundary, code-host writes, workspace search); repo-safety guard, code-host write guard, model-drift guard, secret-scan guard and the session-start event, on one shell parser; emergency stop (stop command, stop flag read by every write guard); owner notification channel; incident procedure ([19](#kit-docs-rationale-19-security-trust-and-incidents)); permission tiers; the fleet ledger with its approval log; workspace linter.
 2. **Roster.** Archetype lane generator, verifier.
 3. **Model and spend.** Tier map and per-role tiers, model-drift guard config, spend caps, spend and usage reports, outcome metrics, fleet-review.
 4. **Peers.** Claims, peer guard, session titles, launcher, safe close.
-5. **Branching.** Rolling or per-issue model, PR ledger, cleanup.
+5. **Branching.** Rolling branches, the PR ledger and a branch model per repo; without it, repos use per-issue branches.
 6. **Backlog engine.** The backlog engine, plan format, seal and drift checks, worker contract.
 7. **Capacity.** Admission guard, heavy-command guard and slots, calibration, optional OS resource limits.
 8. **Optional.** Push-check guard with checks derived from CI, naming guard, compaction checkpoint, context cards, scheduled ops (including the weekly fleet optimization run with the fleet analyst and fleet designer; rule `fleet-analyst-and-designer-are-scheduled-ops`), business tracker sync, governance as code, alert triage, project engineering disciplines (authorization parity, error matrix, mockup parity, data ship audit, docs fold).
@@ -1508,7 +1512,7 @@ One per-project manifest replaces every hard-coded list. Conceptual keys:
 
 1. **Analyze**, read-only: repos and nesting, languages, scripts, CI checks and order, deploy workflows, environments (staging config, deploy targets), IaC/migration/schema/UI/docs directories, branch protection, code ownership, existing agent config (merge, never clobber), whether the platform has a poteto-mode version or port, OS, CPU, RAM, multiplexer, scheduler, trackers in use, available models, the secret store and secret scanning, and the platform capability map.
 2. **Propose** one screen: roster, modules, branch model, push checks, stamps, and the tier per role with its default, each marked "detected" or "assumed".
-3. **Ask** only what analysis cannot settle, 2–4 options, recommendation first (the kit's question bank, `core/questions.toml`, holds the ordered questions): owner and approvers (production approvers, reviewers, on-call); stop list; tier changes (default standard; strong for data, infra, planning, important QA reviews and fleet design) and light-tier opt-in for mechanical steps; spend caps; the owner notification channel; pre-approved outward channels; production read access (opt-in, default off) and through what path; confirm the staging target or note that there is none; solo or parallel sessions; branch model; roster trims; cost posture; naming lock; design gate and artifact location; scheduled ops and governance; whether to enable the weekly optimization run (recommended), its schedule and budget; whether to enable poteto-mode (recommended) or port it where none exists; context budgets; which business tracker (if any), its project mapping, and the write policy (recommended: linked items only).
+3. **Ask** only what analysis cannot settle. The ordered questions live in the kit's question bank, `core/questions.toml`: each fills one manifest key, offers 2–4 options (recommendation first) or a free answer, and asks module details only when their module is on. Keys with a shipped default (source `default` in the manifest rules) are shown on the proposal screen and change only when the owner asks; detected values are confirmed there too. Not in the bank yet, because they have no manifest key: extra stop items and locks, cost posture, the design gate and its artifact location, engineering disciplines, a poteto-mode port, card seams and lane memory, the CI job, the capacity posture, the headless identity, scheduled production reads, and the hygiene run.
 4. **Generate** manifest, charter (about 150 lines), router, lanes, rules, empty-backlog board, handoff index, merged policy entries; scheduler units only on request.
 5. **Verify**: run verify and all enabled guard tests; print generated, skipped (and why), and `Left open:`.
 6. **Re-run idempotently**: diff against the manifest and propose; never overwrite hand edits unseen.
@@ -1704,10 +1708,14 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 - `tools/validate.py registry` also checks that each rule's module is `core` or a `modules.<name>` key in the manifest rules, that every ``rule `id` `` reference in the rationale (capitalized or not, outside fenced code) names a registry rule, and that each rule's owning file carries its marker. A list-valued `path`, `id` or `rationale` is now reported as an error instead of crashing the validator.
 
 ### Repackaging phase 4: question bank
-- `core/questions.toml` holds the setup questions: 42 questions in ask order, each filling one manifest key whose source is ask, with 2-4 options and a recommendation or a free-text answer, a one-line reason, optional `requires` conditions that gate module details on their module, and an optional `detect` signal that lets analysis fill the key and skip the question. Ask keys that are never asked are listed in `not_asked` with the reason.
-- Recommendations follow the approved defaults: core stays small and every module is off unless the owner or detection turns it on; outward channels and no-prompt merges start empty; light tier is off; the weekly optimization run is recommended once scheduled ops are on. A solo owner who accepts every recommendation answers 28 questions (14 core, 14 module toggles), fewer when detection fills keys.
-- `tools/validate.py questions` checks the bank: fields, unique ids, that each key exists and is asked, option types, closed value sets and counts, recommendations, `requires` syntax, paths and order, rationale paths, and that every ask key is asked once or listed in `not_asked`. `scripts/check.sh` runs it.
-- BOOTSTRAP.md step 3c asks from the question bank instead of a prose list of defaults. Rationale 17's setup flow points to it.
+- `core/questions.toml` holds the setup questions: 42 questions in ask order, each filling one manifest key whose source is ask, with 2-4 options and a recommendation or a free-text answer, a one-line reason, optional `requires` conditions that gate module details on their module, and an optional `detect` signal that lets analysis fill the key and skip the question. A question with `confirm = true` is still asked when detection filled its key, with the detected value pre-filled. Ask keys that are never asked are listed in `not_asked` with the reason.
+- Recommendations follow the approved defaults: core stays small and every module is off unless the owner or detection turns it on; the backlog and capacity modules are offered only with parallel sessions; outward channels and no-prompt merges start empty; light tier is off; the weekly optimization run is recommended once scheduled ops are on. A solo owner who accepts every recommendation answers 26 questions (14 core, 12 module toggles), fewer when detection fills keys.
+- Manifest rules gain an optional `requires` field with the same `path = value` conditions. While a key's conditions do not all hold in a filled manifest, the key may stay empty, so a manifest with a module off no longer needs that module's details. Gated keys: lanes, the light tier, the merge policy lists, the backlog classifier and caps, the optimization run settings and the naming convention. A test walks the bank taking every recommendation and validates the resulting manifest.
+- The template ships every module toggle and the optimization run off, and repos default to per-issue branches; rolling branches come with the branching module.
+- The `closeout-runs-automatically` rule moves to core, so closeout works with branching off; rationale 17 lists closeout among the core procedures.
+- `tools/validate.py questions` checks the bank: fields, unique ids, that each key exists and is asked, option types, closed value sets and counts, no free answers for closed value sets, recommendations, `requires` syntax, paths, value types and closed sets, order, and that a question's conditions include its key's, `confirm` only with `detect`, rationale paths, and that every ask key is asked once or listed in `not_asked`. `scripts/check.sh` runs it.
+- The validator requires `schema` to be the integer 1, reports malformed `requires` values and rationale paths as errors, and turns any other unexpected malformed input into exit status 2 instead of a traceback.
+- BOOTSTRAP.md step 3 takes its questions only from the question bank. Rationale 17's setup flow defers to the bank, shows shipped defaults and detected values on the proposal screen, and lists the setup topics that have no manifest key yet.
 
 ## 0.1.4 (2026-10-23)
 
@@ -1867,12 +1875,13 @@ deadline = ""
 organization = ""
 issue_ref_pattern = "<repo>#N"
 
-# Branch model is asked; the rest is detected.
+# Detected per repo. branch_model defaults to per-issue; rolling comes with
+# the branching module (docs/rationale/09).
 [[repos]]
 name = ""
 path = ""
 primary_branch = "main"
-branch_model = "rolling"          # rolling | per-issue
+branch_model = "per-issue"        # per-issue | rolling (branching module)
 rolling_branch = ""
 hosts_nest = false
 apply_before_merge = false
@@ -1958,12 +1967,12 @@ archive_location = ""             # dated archive files beside the board; never 
 scratch_retention_days = 7        # scratch and cache files older than this are cleanup findings
 handoff_retention_days = 30       # picked-up handoffs older than this are cleanup findings
 
-[backlog]                         # enabled with parallel sessions
+[backlog]                         # mirrors modules.backlog; details only when it is on
 enabled = false
 classifier = []                   # [{ path_pattern = "", reason = "", tier = "standard" }]
 caps = {}
 
-[peers]                           # solo or parallel sessions
+[peers]                           # mirrors modules.peers; solo when off
 enabled = false
 max_sessions = 4
 multiplexer = ""
@@ -1985,7 +1994,7 @@ read_path = ""                    # e.g. a read-only database role or replica
 read_commands = []
 # Production writes always need explicit human approval. Not configurable.
 
-[trackers]                        # trackers in use; mapping and policy are asked
+[trackers]                        # trackers in use are detected; the write policy is a shipped default
 code_host = ""
 business_tracker = ""             # empty if none
 project_mapping = {}
@@ -1997,15 +2006,15 @@ identity = ""                     # least-privilege tracker identity
 fleet = ["delivery_state"]
 tracker = ["priority", "due_date", "assignee", "scope"]
 
-[optimization_run]                # enable (recommended), schedule, budget
-enabled = true
+[optimization_run]                # scheduled-ops module only; schedule and budget when enabled
+enabled = false
 day = ""                          # weekday
 time = ""
 per_run_cap = { turns = "", cost = "" }
 monthly_limit = ""
 proposal_branch_pattern = "fleet-<date>"
 
-[discipline]                      # platform version or port; enabling is asked
+[discipline]                      # platform version or port; setup offers a port, never bundles one
 playbook = "poteto-mode"
 auto_load = true
 port_location = ""
@@ -2015,18 +2024,18 @@ session_budget = ""
 lane_budget = ""
 handoff_threshold = 0.8
 
-[modules]                         # Core is always on
-roster = true
-model_and_spend = true
+[modules]                         # opt-in modules, all off until setup turns one on; core needs no toggle
+roster = false
+model_and_spend = false
 peers = false
-branching = true
+branching = false
 backlog = false
 capacity = false
-push_checks = true
+push_checks = false
 naming_guard = false
-compaction_checkpoint = true
-context_cards = true
-scheduled_ops = true
+compaction_checkpoint = false
+context_cards = false
+scheduled_ops = false
 tracker_sync = false
 governance_as_code = false
 alert_triage = false
