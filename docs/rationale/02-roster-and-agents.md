@@ -60,7 +60,7 @@ Mechanisms worth keeping:
 - Every launch passes the admission guard ([11](11-capacity-and-admission.md)).
 - Lanes preload procedures from [03](03-procedures.md); their tokens feed the ship bar ([05](05-ship-bar-and-stamps.md)).
 - The backlog engine routes tasks to a lane and a tier ([10](10-board-and-backlog-engine.md)).
-- Lane notes live in the memory layer ([13](13-context-cards-and-memory.md)). The fleet designer runs the workspace linter after every change ([14](14-self-verification-and-tests.md)).
+- Lane notes live in the memory layer ([13](13-context-cards-and-memory.md)). The orchestrator runs the workspace linter after every workspace-config change, and the fleet designer also runs it on its proposals when scheduled ops are on ([14](14-self-verification-and-tests.md)).
 
 ## Adapting it
 

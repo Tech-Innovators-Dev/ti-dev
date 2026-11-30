@@ -24,8 +24,8 @@ KINDS = ("prompt", "skill", "tool", "config", "docs")
 REGISTRY_FIELDS = ("id", "title", "text", "kind", "module", "rationale")
 RULE_FIELDS = ("path", "type", "source", "default", "optional", "choices", "note")
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-# A rule reference in rationale prose: rule `some-id`.
-RULE_REF = re.compile(r"\brule `([^`\n]+)`")
+# A rule reference in rationale prose: rule `some-id` (or Rule `some-id`).
+RULE_REF = re.compile(r"\b[Rr]ule `([^`\n]+)`")
 
 
 def load_toml(path):
@@ -160,11 +160,20 @@ def check_manifest(manifest, rules):
 
 
 def _rationale_refs(repo_root):
-    """Yield (relative path, line number, rule id) for each rule reference in the rationale."""
+    """Yield (relative path, line number, rule id) for each rule reference in the rationale.
+
+    Lines inside fenced code blocks are skipped.
+    """
     root = Path(repo_root)
     for path in sorted((root / "docs" / "rationale").glob("*.md")):
         rel = path.relative_to(root).as_posix()
+        fenced = False
         for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if line.lstrip().startswith("```"):
+                fenced = not fenced
+                continue
+            if fenced:
+                continue
             for m in RULE_REF.finditer(line):
                 yield rel, n, m.group(1)
 

@@ -88,7 +88,8 @@ class TemplateChecks(Base):
             del r["key"][0]["path"]
 
         def list_path(t, r):
-            r["key"][0]["path"] = ["notification_channel"]
+            # A list-typed key, so the opaque-path branch sees the bad path too.
+            self.rule(r, "protected_branches")["path"] = ["protected_branches"]
 
         def unknown_rule_field(t, r):
             r["key"][0]["colour"] = "red"
@@ -273,14 +274,26 @@ class RegistryChecks(Base):
         errors = validate.check_registry(self.registry, ROOT, rules)
         self.assertHas(errors, "module 'tracker_sync' is not core")
 
-    def test_unknown_reference_in_rationale_names_file_and_line(self):
+    def registry_errors_with_extra_lines(self, extra):
+        """Append lines to a copy of 04-rules.md; return (errors, first new line number)."""
         with tempfile.TemporaryDirectory() as tmp:
             shutil.copytree(ROOT / "docs" / "rationale", Path(tmp) / "docs" / "rationale")
             doc = Path(tmp) / "docs" / "rationale" / "04-rules.md"
             lines = doc.read_text(encoding="utf-8").splitlines()
-            doc.write_text("\n".join(lines + ["See (rule `no-such-rule`)."]) + "\n", encoding="utf-8")
-            errors = validate.check_registry(self.registry, tmp, self.rules)
-            self.assertIn(f"docs/rationale/04-rules.md:{len(lines) + 1}: rule `no-such-rule` is not a registry id", errors)
+            doc.write_text("\n".join(lines + extra) + "\n", encoding="utf-8")
+            return validate.check_registry(self.registry, tmp, self.rules), len(lines) + 1
+
+    def test_unknown_reference_in_rationale_names_file_and_line(self):
+        errors, n = self.registry_errors_with_extra_lines(["See (rule `no-such-rule`)."])
+        self.assertIn(f"docs/rationale/04-rules.md:{n}: rule `no-such-rule` is not a registry id", errors)
+
+    def test_capitalized_reference_is_checked(self):
+        errors, n = self.registry_errors_with_extra_lines(["Rule `no-such-rule` applies."])
+        self.assertIn(f"docs/rationale/04-rules.md:{n}: rule `no-such-rule` is not a registry id", errors)
+
+    def test_reference_in_fenced_code_is_skipped(self):
+        errors, _ = self.registry_errors_with_extra_lines(["```text", "rule `no-such-rule`", "```"])
+        self.assertEqual(errors, [])
 
 
 class Cli(unittest.TestCase):
