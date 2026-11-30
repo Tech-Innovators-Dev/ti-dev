@@ -32,7 +32,7 @@ swappiness
 jira
 monday
 EOF
-if grep -rniE -f "$tmpdir/banned" $targets > "$tmpdir/hits" 2>/dev/null; then
+if grep -rniEI --exclude-dir=__pycache__ -f "$tmpdir/banned" $targets > "$tmpdir/hits" 2>/dev/null; then
   echo "FAIL banned terms:"
   sed 's/^/  /' "$tmpdir/hits" | cut -c1-160
   fail=1

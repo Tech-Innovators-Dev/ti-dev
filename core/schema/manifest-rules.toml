@@ -62,7 +62,8 @@ source = "detect"
 [[key]]
 path = "kit_version.schema"
 type = "integer"
-source = "detect"
+source = "default"
+default = 1
 
 [[key]]
 path = "capability_map.session_events.native"
@@ -537,7 +538,8 @@ source = "ask"
 [[key]]
 path = "peers.max_sessions"
 type = "integer"
-source = "ask"
+source = "default"
+default = 4
 
 [[key]]
 path = "peers.multiplexer"
@@ -591,7 +593,8 @@ source = "detect"
 [[key]]
 path = "environments.production.access"
 type = "string"
-source = "ask"
+source = "default"
+default = "none"
 choices = ["none", "read-only"]
 note = "Production writes always need a human; not configurable."
 
@@ -688,7 +691,8 @@ source = "ask"
 [[key]]
 path = "optimization_run.proposal_branch_pattern"
 type = "string"
-source = "ask"
+source = "default"
+default = "fleet-<date>"
 
 [[key]]
 path = "discipline.playbook"
@@ -720,7 +724,8 @@ source = "ask"
 [[key]]
 path = "context.handoff_threshold"
 type = "float"
-source = "ask"
+source = "default"
+default = 0.8
 
 [[key]]
 path = "modules.roster"

@@ -22,6 +22,7 @@ TYPES = ("string", "integer", "float", "boolean", "list", "table")
 SOURCES = ("ask", "detect", "default")
 KINDS = ("prompt", "skill", "tool", "config", "docs")
 REGISTRY_FIELDS = ("id", "title", "text", "kind", "module", "rationale")
+RULE_FIELDS = ("path", "type", "source", "default", "optional", "choices", "note")
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
@@ -51,13 +52,26 @@ def _is_empty(value):
     return value == "" or value == [] or value == {}
 
 
+def _entries(data, name):
+    """Return the tables of the array-of-tables `name`, ignoring a malformed value."""
+    value = data.get(name, [])
+    return [e for e in value if isinstance(e, dict)] if isinstance(value, list) else []
+
+
+def _array_error(data, name, label):
+    value = data.get(name, [])
+    if not isinstance(value, list) or not all(isinstance(e, dict) for e in value):
+        return [f"{label}: [[{name}]] must be an array of tables"]
+    return []
+
+
 def _rule_map(rules):
-    return {r["path"]: r for r in rules.get("key", []) if "path" in r}
+    return {r["path"]: r for r in _entries(rules, "key") if "path" in r}
 
 
 def template_leaves(manifest, rules):
     """Return {dotted_path: value}. Lists and declared-opaque tables are leaves."""
-    opaque = {r["path"] for r in rules.get("key", []) if r.get("type") in ("list", "table")}
+    opaque = {r["path"] for r in _entries(rules, "key") if "path" in r and r.get("type") in ("list", "table")}
     leaves = {}
 
     def walk(table, prefix):
@@ -73,15 +87,21 @@ def template_leaves(manifest, rules):
 
 
 def _check_rules_shape(rules):
-    errors = []
+    errors = _array_error(rules, "key", "rules")
     if rules.get("schema") != 1:
         errors.append("rules: schema must be 1")
-    counts = Counter(r.get("path") for r in rules.get("key", []))
+    entries = _entries(rules, "key")
+    counts = Counter(r.get("path") for r in entries)
     for path, n in counts.items():
-        if n > 1:
+        if path is not None and n > 1:
             errors.append(f"rules: duplicate rule path {path!r}")
-    for r in rules.get("key", []):
-        path = r.get("path", "<missing path>")
+    for i, r in enumerate(entries):
+        path = r.get("path")
+        if not isinstance(path, str) or not path:
+            errors.append(f"rules: entry #{i + 1} has no path")
+            path = f"entry #{i + 1}"
+        for field in sorted(r.keys() - set(RULE_FIELDS)):
+            errors.append(f"rules: {path}: unknown field {field!r}")
         if r.get("type") not in TYPES:
             errors.append(f"rules: {path}: bad type {r.get('type')!r}")
         if r.get("source") not in SOURCES:
@@ -103,14 +123,13 @@ def _check_values(values, rules, filled):
         source = rule.get("source")
         empty = _is_empty(value)
         # A filled manifest may override a shipped default; the template may not.
-        if source == "default" and not filled and (
-            value != rule.get("default") or type(value) is not type(rule.get("default"))
-        ):
-            errors.append(f"{path}: value {value!r} differs from default {rule.get('default')!r}")
+        if source == "default" and not filled:
+            if value != rule.get("default") or type(value) is not type(rule.get("default")):
+                errors.append(f"{path}: value {value!r} differs from default {rule.get('default')!r}")
+                continue
+        elif empty and (not filled or rule.get("optional")):
             continue
-        if source != "default" and empty and (not filled or rule.get("optional")):
-            continue
-        if source != "default" and empty:
+        elif empty:
             errors.append(f"{path}: required {source} value is empty")
             continue
         if not _type_ok(value, rule.get("type")):
@@ -132,7 +151,8 @@ def check_registry(registry, repo_root):
     errors = []
     if registry.get("schema") != 1:
         errors.append("registry: schema must be 1")
-    entries = registry.get("rule", [])
+    errors += _array_error(registry, "rule", "registry")
+    entries = _entries(registry, "rule")
     if not entries:
         errors.append("registry: no rules")
     counts = Counter(e.get("id") for e in entries)
@@ -144,6 +164,8 @@ def check_registry(registry, repo_root):
         for field in REGISTRY_FIELDS:
             if not isinstance(e.get(field), str) or not e[field].strip():
                 errors.append(f"{label}: {field} is missing or empty")
+        for field in sorted(e.keys() - set(REGISTRY_FIELDS)):
+            errors.append(f"{label}: unknown field {field!r}")
         rule_id = e.get("id")
         if isinstance(rule_id, str) and rule_id and not KEBAB.match(rule_id):
             errors.append(f"{label}: id is not kebab-case")
@@ -151,7 +173,9 @@ def check_registry(registry, repo_root):
             errors.append(f"{label}: kind {e['kind']!r} not in {list(KINDS)}")
         rationale = e.get("rationale")
         if isinstance(rationale, str) and rationale:
-            if not rationale.startswith("docs/rationale/") or not (Path(repo_root) / rationale).is_file():
+            allowed = (Path(repo_root) / "docs" / "rationale").resolve()
+            target = (Path(repo_root) / rationale).resolve()
+            if not target.is_relative_to(allowed) or not target.is_file():
                 errors.append(f"{label}: rationale file {rationale!r} not found under docs/rationale/")
     return errors
 
@@ -178,7 +202,7 @@ def main(argv):
         if args == ["registry"]:
             errors = check_registry(load_toml(REGISTRY_PATH), ".")
             return _report(str(REGISTRY_PATH), errors)
-    except (OSError, tomllib.TOMLDecodeError) as exc:
+    except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
         print(f"validate: {exc}", file=sys.stderr)
         return 2
     print(__doc__.strip().split("\n\n")[1], file=sys.stderr)
