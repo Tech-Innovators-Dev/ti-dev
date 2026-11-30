@@ -15,12 +15,12 @@ Model choice is the largest cost and quality lever in a fleet, and this area own
 4. **Escalate per call.** A standard lane escalates to strong on named triggers; the launch names the tier and the trigger ([05](05-ship-bar-and-stamps.md)).
 5. **Collect, then judge.** Gather on standard (or light if enabled), decide on strong.
 6. The main session runs standard. If it cannot change its own model mid-turn, it tells the owner when a task needs strong.
-7. **Inheritance trap.** On some platforms a delegate launched without an explicit model inherits the caller's model and ignores both the lane's pin and any default setting. Test this on yours. Either way, pass a tier on every launch.
+7. **Inheritance trap** (rule `pin-model-tier-on-every-launch`). On some platforms a delegate launched without an explicit model inherits the caller's model and ignores both the lane's pin and any default setting. Test this on yours. Either way, pass a tier on every launch.
 8. Guard on observed state only: block a launch only when the omission would actually land on the wrong model, judged from the caller's real current model. Exempt launch types meant to inherit.
 9. Implementation-discipline (poteto-mode) sub-roles, and any third-party procedure pack's sub-roles, run on the calling lane's tier, not on their own defaults ([03](03-procedures.md)).
 10. **Hard spend caps.** The manifest sets daily and monthly caps for all fleet work: interactive, delegated and scheduled. At a threshold (for example 80%), alert through the owner notification channel ([19](19-security-trust-and-incidents.md)). At the cap, new delegate launches ask and headless runs stop. The admission guard ([06](06-guards-and-session-events.md)) enforces this where the platform exposes usage; otherwise the cap is report-only and says so.
 11. **Outcome metrics.** Track quality as well as cost: reverts and escaped defects, rework rounds (a second NOT VERIFIED), lead time from claim to merge, owner-wait count and time, and blocked time.
-12. **Measure, then change.** The designer turns findings into experiments for the owner, citing spend, drift and outcome reports. Kill metrics come from the caps and outcome metrics. A tier change is measured the following week and reverted if it fails.
+12. **Measure, then change.** The designer turns findings into experiments for the owner (rule `fleet-experiments-are-reversible`), citing spend, drift and outcome reports. Kill metrics come from the caps and outcome metrics.
 
 ## Architecture
 
@@ -30,7 +30,7 @@ Model choice is the largest cost and quality lever in a fleet, and this area own
 - **Outcome report** for the metrics in rule 11.
 - **Usage report.** Guard blocks per guard; procedure invocations, including procedures never used.
 - **Snapshots.** Session logs are short-lived, so periodic snapshots keep the trend: totals, per lane and tier, drift, outcomes, guard fires, procedure usage.
-- **Weekly review loop.** The fleet analyst ranks findings and never edits config. The fleet designer turns them into time-boxed, reversible experiments for the owner to approve ([15](15-scheduled-ops-and-governance.md)).
+- **Weekly review loop.** The fleet analyst ranks findings; the fleet designer turns them into experiments for the owner to approve (rule `fleet-analyst-and-designer-are-scheduled-ops`, [15](15-scheduled-ops-and-governance.md)).
 
 ## Interactions
 
@@ -51,5 +51,5 @@ Model choice is the largest cost and quality lever in a fleet, and this area own
 - Avoid pricing usage before deduplicating it by message identity.
 - Avoid reporting an unknown model as free.
 - Avoid optimizing cost alone; a cheaper tier that raises rework or reverts is a regression.
-- Avoid letting the analyst apply its own findings, or the designer merge its own proposals.
+- Avoid letting the analyst apply its own findings, or any agent merge a proposal.
 - Avoid trusting pins alone. In the source, about a third of one week's spend drifted to the wrong model this way.

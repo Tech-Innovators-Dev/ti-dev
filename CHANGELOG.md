@@ -18,6 +18,12 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 - `scripts/check.sh` runs the validators and unit tests in place of the board-key grep, and scans `core`, `tools` and `tests` for banned terms. The bundle carries the TOML template.
 - Rationale 12 and 17 now say lanes get their archetype's default tier, which a lane's own optional `tier` overrides.
 
+### Repackaging phase 3: registry content
+- The registry grows from 7 to 19 rules. Rules that the rationale restated in several files now live once in the registry: environment access, the stop flag, guard fail modes, the approval log, model tier pinning, closeout, the tracker write policy and field ownership, fleet-proposal merges, fleet experiments, and where the fleet analyst and designer belong. Each rule has one canonical text and one owning rationale file.
+- The owning rationale file marks each rule with ``rule `id` ``. Other files replace the restated text with a ``(rule `id`)`` pointer and keep only what is specific to their area.
+- Conflicts resolved: an agent asks before changing a tracker-owned field, and unattended runs skip such a change and report it under `Left open:` instead of queuing it; an allowed status change never closes an item. The stop flag halts tracker writes even though tracker sync otherwise fails open. A human developer merges fleet and optimization proposals; no agent merges them, so the code-host write guard blocks an agent merge of one. Committed config edits are protected by each platform's allow, ask and deny rules plus hooks or git hooks. The fleet analyst and fleet designer come with the scheduled-ops module instead of every roster. Guards fail open, except that the stop flag fails closed and an unknown target asks.
+- `tools/validate.py registry` also checks that each rule's module is `core` or a `modules.<name>` key in the manifest rules, that every ``rule `id` `` reference in the rationale names a registry rule, and that each rule's owning file carries its marker. A list-valued `path`, `id` or `rationale` is now reported as an error instead of crashing the validator.
+
 ## 0.1.4 (2026-10-23)
 
 ### Merged-branch deletion and learning from outcomes

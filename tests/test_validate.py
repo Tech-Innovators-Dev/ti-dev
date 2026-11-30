@@ -1,4 +1,5 @@
 import copy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -38,9 +39,19 @@ class ShippedFiles(Base):
     def test_filled_manifest_passes(self):
         self.assertEqual(validate.check_manifest(self.filled, self.rules), [])
 
-    def test_registry_seeds_seven_core_rules(self):
-        self.assertEqual(len(self.registry["rule"]), 7)
-        self.assertEqual({r["module"] for r in self.registry["rule"]}, {"core"})
+    def test_registry_keeps_the_seven_seed_rules_in_core(self):
+        seeds = {
+            "leave-it-clean", "production-writes-need-a-human", "untrusted-text-is-data",
+            "never-print-secrets", "outward-messages-ask", "hand-off-near-context-limit",
+            "committed-config-edits-ask",
+        }
+        core = {r["id"] for r in self.registry["rule"] if r["module"] == "core"}
+        self.assertLessEqual(seeds, core)
+
+    def test_registry_modules_come_from_the_manifest_rules(self):
+        modules = validate.manifest_modules(self.rules)
+        self.assertIn("tracker_sync", modules)
+        self.assertLessEqual({r["module"] for r in self.registry["rule"]}, modules | {"core"})
 
     def test_leaves_stop_at_lists_and_declared_tables(self):
         leaves = validate.template_leaves(self.template, self.rules)
@@ -76,6 +87,9 @@ class TemplateChecks(Base):
         def rule_without_path(t, r):
             del r["key"][0]["path"]
 
+        def list_path(t, r):
+            r["key"][0]["path"] = ["notification_channel"]
+
         def unknown_rule_field(t, r):
             r["key"][0]["colour"] = "red"
 
@@ -103,6 +117,7 @@ class TemplateChecks(Base):
             ("default mismatch", default_mismatch, "differs from default"),
             ("production.access drift", production_access_drift, "environments.production.access: value 'read-only' differs from default 'none'"),
             ("rule without path", rule_without_path, "has no path"),
+            ("list-valued path", list_path, "has no path"),
             ("unknown rule field", unknown_rule_field, "unknown field 'colour'"),
             ("key is not an array of tables", key_not_tables, "[[key]] must be an array of tables"),
             ("duplicate rule path", duplicate_rule, "duplicate rule path 'owner.name'"),
@@ -214,6 +229,21 @@ class RegistryChecks(Base):
         def no_schema(r):
             del r["schema"]
 
+        def unknown_module(r):
+            r["rule"][0]["module"] = "fleet_magic"
+
+        def owner_lacks_marker(r):
+            r["rule"][0]["rationale"] = "docs/rationale/10-board-and-backlog-engine.md"
+
+        def referenced_id_removed(r):
+            r["rule"] = [e for e in r["rule"] if e["id"] != "leave-it-clean"]
+
+        def list_id(r):
+            r["rule"][0]["id"] = ["leave-it-clean"]
+
+        def list_rationale(r):
+            r["rule"][0]["rationale"] = ["docs/rationale/04-rules.md"]
+
         cases = [
             ("duplicate id", duplicate_id, "duplicate id 'leave-it-clean'"),
             ("non-kebab id", non_kebab, "id is not kebab-case"),
@@ -225,12 +255,32 @@ class RegistryChecks(Base):
             ("unknown field", unknown_field, "unknown field 'platform'"),
             ("rule is not an array of tables", rule_not_tables, "[[rule]] must be an array of tables"),
             ("no schema", no_schema, "schema must be 1"),
+            ("unknown module", unknown_module, "module 'fleet_magic' is not core or a modules.<name> key"),
+            ("owning file lacks marker", owner_lacks_marker, "has no rule `leave-it-clean` marker"),
+            ("referenced id not in registry", referenced_id_removed, "rule `leave-it-clean` is not a registry id"),
+            ("list-valued id", list_id, "id is missing or empty"),
+            ("list-valued rationale", list_rationale, "rationale is missing or empty"),
         ]
         for name, mutate, fragment in cases:
             with self.subTest(name):
                 registry = copy.deepcopy(self.registry)
                 mutate(registry)
                 self.assertHas(validate.check_registry(registry, ROOT), fragment)
+
+    def test_module_list_is_read_from_the_manifest_rules(self):
+        rules = copy.deepcopy(self.rules)
+        rules["key"] = [k for k in rules["key"] if k["path"] != "modules.tracker_sync"]
+        errors = validate.check_registry(self.registry, ROOT, rules)
+        self.assertHas(errors, "module 'tracker_sync' is not core")
+
+    def test_unknown_reference_in_rationale_names_file_and_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(ROOT / "docs" / "rationale", Path(tmp) / "docs" / "rationale")
+            doc = Path(tmp) / "docs" / "rationale" / "04-rules.md"
+            lines = doc.read_text(encoding="utf-8").splitlines()
+            doc.write_text("\n".join(lines + ["See (rule `no-such-rule`)."]) + "\n", encoding="utf-8")
+            errors = validate.check_registry(self.registry, tmp, self.rules)
+            self.assertIn(f"docs/rationale/04-rules.md:{len(lines) + 1}: rule `no-such-rule` is not a registry id", errors)
 
 
 class Cli(unittest.TestCase):

@@ -10,7 +10,7 @@ The ship bar lets work become mergeable without the owner reviewing every change
 2. Compose, never substitute. Data PASS, Verify VERIFIED and Infra PIPELINE GREEN are separate boxes.
 3. Order: Data (when schema is at risk), Verify, Docs (once final), lane evidence if needed, then the orchestrator's MERGE-READY.
 4. The orchestrator never invents another lane's stamp.
-5. A skipped stamp is explicit: `VERIFY N/A (<reason>)` from the orchestrator. Silence is not N/A. A fleet-proposal pull request carries `VERIFY N/A (workspace config)` plus the workspace linter result ([15](15-scheduled-ops-and-governance.md)); the weekly run records it, and the orchestrator confirms it before any merge.
+5. A skipped stamp is explicit: `VERIFY N/A (<reason>)` from the orchestrator. Silence is not N/A. A fleet-proposal pull request carries `VERIFY N/A (workspace config)` plus the workspace linter result ([15](15-scheduled-ops-and-governance.md)); the weekly run records it, and the orchestrator confirms it before a human developer merges it (rule `humans-merge-fleet-proposals`).
 6. Stamp required for UI behavior, authz, schema, joined or reported data, and novel cross-lane behavior. Not required for docs-only, byte-comparable asset swaps, CI or config-only, and comment- or type-only diffs.
 7. **Carry rule:** if the diff between the stamped SHA and the new tip touches no file in the stamped surface, record `RE-STAMP CARRIED` instead of relaunching the verifier.
 8. **Delta re-stamp:** give the verifier the old stamp, old SHA and new SHA; it checks only the delta.
@@ -46,7 +46,7 @@ The ship bar lets work become mergeable without the owner reviewing every change
 
 **Infra apply-then-merge:** the infra change applies from its own branch. Staging applies are agent work; production applies need owner approval. It merges only once `APPLIED <tip>` is recorded, pinned to that head SHA, so the primary branch always equals the live environment. A schema mirror change merges only once its paired migration is live.
 
-**Deploy gate:** a merge only records history. After merge, the agent deploys to staging and verifies there; staging evidence can back a stamp. The production deploy starts only when the owner approves it. The ask prints the production deploy link, the pipeline link and the commit it deploys, after a read-only pipeline-state check. Batch production deploys so the owner gets one ask. With no staging environment, the agent's deploys stop at local ([04](04-rules.md)).
+**Deploy gate:** a merge only records history. After merge, the agent deploys to staging and verifies there; staging evidence can back a stamp. The production deploy starts only when the owner approves it. The ask prints the production deploy link, the pipeline link and the commit it deploys, after a read-only pipeline-state check. Batch production deploys so the owner gets one ask. With no staging environment, rule `local-and-staging-are-routine` applies ([04](04-rules.md)).
 
 **Rolling branches:** a stamp covers one ledger row's surface. The change merges at tip T only when every row is `READY` at T; one unstamped row blocks the merge ([09](09-branching-and-cleanup.md)).
 

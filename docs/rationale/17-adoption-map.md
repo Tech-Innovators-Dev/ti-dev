@@ -48,13 +48,13 @@ One per-project manifest replaces every hard-coded list. Conceptual keys:
 ## Modules, in ship order
 
 1. **Core.** Charter and router templates; poteto-mode auto-load at the first implementation prompt; context management ([13](13-context-cards-and-memory.md)); process procedures (plan-then-implement, scope-lock, needs-owner-decision, board, handoff, new-session, merge-ready-checklist, verify-ship-gate, lane-handoffs); rules (leave-it-clean, environment-access, trust-boundary, code-host writes, workspace search); repo-safety guard, code-host write guard, model-drift guard, secret-scan guard and the session-start event, on one shell parser; emergency stop (stop command, stop flag read by every write guard); owner notification channel; incident procedure ([19](19-security-trust-and-incidents.md)); permission tiers; the fleet ledger with its approval log; workspace linter.
-2. **Roster.** Archetype lane generator, verifier, fleet designer, analyst.
+2. **Roster.** Archetype lane generator, verifier.
 3. **Model and spend.** Tier map and per-role tiers, model-drift guard config, spend caps, spend and usage reports, outcome metrics, fleet-review.
 4. **Peers.** Claims, peer guard, session titles, launcher, safe close.
 5. **Branching.** Rolling or per-issue model, PR ledger, cleanup.
 6. **Backlog engine.** The backlog engine, plan format, seal and drift checks, worker contract.
 7. **Capacity.** Admission guard, heavy-command guard and slots, calibration, optional OS resource limits.
-8. **Optional.** Push-check guard with checks derived from CI, naming guard, compaction checkpoint, context cards, scheduled ops (including the weekly fleet optimization run), business tracker sync, governance as code, alert triage, project engineering disciplines (authorization parity, error matrix, mockup parity, data ship audit, docs fold).
+8. **Optional.** Push-check guard with checks derived from CI, naming guard, compaction checkpoint, context cards, scheduled ops (including the weekly fleet optimization run with the fleet analyst and fleet designer; rule `fleet-analyst-and-designer-are-scheduled-ops`), business tracker sync, governance as code, alert triage, project engineering disciplines (authorization parity, error matrix, mockup parity, data ship audit, docs fold).
 
 ## Setup flow
 
