@@ -1,7 +1,7 @@
 # ti-workspace manifest template (kit 0.1.4, schema 1)
 #
 # One per-project manifest replaces every hard-coded list. Every guard, tool
-# and template reads it. Keys and meanings: guidelines/17-adoption-map.md.
+# and template reads it. Keys and meanings: docs/rationale/17-adoption-map.md.
 #
 # Markers in comments:
 #   [detect]  setup fills this from read-only analysis
@@ -35,7 +35,7 @@ humans:                           # [ask] approvers registry; identity = platfor
 notification_channel: <fill-in>   # [ask] one owner channel for "waiting on you" and incidents
 
 outward_channels: []              # [ask] pre-approved pairs; everything else asks.
-                                  # The owner notification channel is implicitly pre-approved (guidelines/19).
+                                  # The owner notification channel is implicitly pre-approved (docs/rationale/19).
   # - { channel: <fill-in>, message_type: <fill-in> }
 
 emergency_stop:                   # [default] any listed human triggers; only the owner lifts
@@ -94,19 +94,21 @@ models:
     standard: <fill-in>           # mid-size model; the default tier
     strong: <fill-in>
   light_enabled: false            # [ask] opt-in for mechanical, high-volume steps only
-  roles:                          # [default] shipped defaults (guidelines/12); [ask] changes
+  roles:                          # [default] shipped defaults (docs/rationale/12); [ask] changes
+                                  # archetype.* sets the default tier for every lane of that
+                                  # archetype; a lane's own tier (lanes[].tier) overrides it
     main_session: standard
-    lane.ui: standard
-    lane.api: standard
-    lane.platform: standard
-    lane.design: standard
-    lane.docs: standard
-    lane.context_refresher: standard
-    lane.fleet_analyst: standard
-    lane.verifier: standard       # routine stamps; escalates to strong on triggers
-    lane.data: strong
-    lane.infra: strong
-    lane.fleet_designer: strong
+    archetype.ui: standard
+    archetype.api: standard
+    archetype.platform: standard
+    archetype.design: standard
+    archetype.docs: standard
+    archetype.context_refresher: standard
+    archetype.fleet_analyst: standard
+    archetype.verifier: standard  # routine stamps; escalates to strong on triggers
+    archetype.data: strong
+    archetype.infra: strong
+    archetype.fleet_designer: strong
     delegate.search: standard
     delegate.general: standard
     step.plan_ready: strong
@@ -126,7 +128,7 @@ models:
 naming_guard: null                # [ask] { convention: <fill-in>, exceptions: [] }
 
 lanes:                            # [default] from archetypes; [ask] trims and personas
-  - { name: <fill-in>, archetype: <fill-in>, owns: [], persona: null }
+  - { name: <fill-in>, archetype: <fill-in>, owns: [], persona: null, tier: null }  # tier null = archetype default
 
 stamps:                           # [detect] from repo surfaces
   families: []
@@ -140,7 +142,7 @@ board:                            # [default]
   resolved_age_days: 14           # [default] archive resolved items older than this
   archive_location: <fill-in>     # [default] dated archive files beside the board; never deleted
 
-closeout:                         # [default] task closeout and workspace cleanup (guidelines/09)
+closeout:                         # [default] task closeout and workspace cleanup (docs/rationale/09)
   scratch_retention_days: 7       # [default] scratch and cache files older than this are cleanup findings
   handoff_retention_days: 30      # [default] picked-up handoffs older than this are cleanup findings
 

@@ -15,9 +15,11 @@ fail=0
 tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/ti-check.XXXXXX") || exit 2
 trap 'rm -rf "$tmpdir"' EXIT INT TERM
 
-targets="HANDOFF.md README.md BOOTSTRAP.md CHANGELOG.md guidelines templates dist"
+targets="HANDOFF.md README.md BOOTSTRAP.md CHANGELOG.md docs templates dist"
 
-# 1. Banned terms. scripts/ is not scanned because it holds this list.
+# 1. Banned terms. Scans only the platform-neutral layers listed in $targets.
+# Platform adapters (adapters/, added in a later phase) are exempt by design,
+# because they must name their platform. scripts/ holds this list, so it is not scanned.
 cat > "$tmpdir/banned" <<'EOF'
 claude|anthropic|openai|codex|gemini|copilot|cursor|sonnet|opus|haiku|\.claude|SKILL\.md|settings\.json|mcp|PreToolUse|SessionStart|PreCompact|UserPromptSubmit|SendMessage|plugin|marketplace|frontmatter|github|tmux|systemd|cgroup|/proc|terraform|playwright
 (^|[^-[:alnum:]])AGENTS\.md
@@ -40,7 +42,7 @@ fi
 # 2. Relative .md links resolve.
 nlinks=0
 : > "$tmpdir/missing"
-for f in HANDOFF.md README.md BOOTSTRAP.md CHANGELOG.md guidelines/*.md; do
+for f in HANDOFF.md README.md BOOTSTRAP.md CHANGELOG.md docs/rationale/*.md; do
   dir=$(dirname "$f")
   grep -oE '\]\([^)#: ]+\.md(#[^)]*)?\)' "$f" | sed 's/^](//; s/)$//; s/#.*//' | sort -u > "$tmpdir/links"
   while IFS= read -r l; do
@@ -58,8 +60,8 @@ fi
 expected="Intent|Rules|Architecture|Interactions|Adapting it|Pitfalls"
 nareas=0
 hfail=0
-for f in guidelines/[0-9][0-9]-*.md; do
-  case "$f" in guidelines/00-*|guidelines/17-*) continue ;; esac
+for f in docs/rationale/[0-9][0-9]-*.md; do
+  case "$f" in docs/rationale/00-*|docs/rationale/17-*) continue ;; esac
   nareas=$((nareas + 1))
   got=$(sed -n 's/^## //p' "$f" | paste -sd'|' -)
   if [ "$got" != "$expected" ]; then
@@ -77,7 +79,7 @@ else
 fi
 
 # 5. Board bounding keys in the manifest template. The kit ships no board file,
-# so the board size lint itself is generated at setup (guidelines/10).
+# so the board size lint itself is generated at setup (docs/rationale/10).
 missing_keys=""
 for k in max_lines max_resolved_rows resolved_age_days archive_location; do
   grep -qE "^  $k:" templates/manifest.template.yaml || missing_keys="$missing_keys $k"

@@ -13,7 +13,7 @@ out=${1:-dist/ti-workspace-kit.md}
 version=$(sed -n '1p' VERSION)
 
 files="README.md BOOTSTRAP.md HANDOFF.md"
-for f in guidelines/[0-9][0-9]-*.md; do
+for f in docs/rationale/[0-9][0-9]-*.md; do
   files="$files $f"
 done
 files="$files CHANGELOG.md"

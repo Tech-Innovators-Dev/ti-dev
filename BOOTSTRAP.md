@@ -6,8 +6,8 @@ Copy everything in the block below into your AI agent, from the root of the proj
 You are setting up the ti-workspace agent-fleet workspace in this project.
 The kit is at <kit-path>.
 
-1. Read, in order: <kit-path>/README.md, <kit-path>/guidelines/00-overview.md,
-   <kit-path>/guidelines/17-adoption-map.md. Read other guideline files
+1. Read, in order: <kit-path>/README.md, <kit-path>/docs/rationale/00-overview.md,
+   <kit-path>/docs/rationale/17-adoption-map.md. Read other guideline files
    only as each step needs them.
 
 2. Map roles to your framework. The guidelines name roles (charter, router,
@@ -15,7 +15,7 @@ The kit is at <kit-path>.
    not files. For each role, choose your framework's native mechanism.
    Record a platform capability map: native or not, and the fallback.
 
-3. Follow the setup flow in guidelines/17:
+3. Follow the setup flow in docs/rationale/17:
    a. Analyze, read-only. Repos, languages, CI checks, deploy workflows,
       environments, branch protection, existing agent config, available
       models, secret store, trackers in use. Change nothing yet.
@@ -32,7 +32,7 @@ The kit is at <kit-path>.
         - poteto-mode auto-load: on (offer a port if none exists)
         - outward channels: none pre-approved except the owner
           notification channel
-        - context budgets and handoff threshold: per guidelines/13,
+        - context budgets and handoff threshold: per docs/rationale/13,
           threshold 0.8
       Always ask for spend caps and approvers; they have no default.
    d. Generate native config for your framework plus a filled manifest
