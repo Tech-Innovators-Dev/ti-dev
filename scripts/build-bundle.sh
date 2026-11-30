@@ -17,7 +17,7 @@ for f in docs/rationale/[0-9][0-9]-*.md; do
   files="$files $f"
 done
 files="$files CHANGELOG.md"
-template=templates/manifest.template.yaml
+template=templates/manifest.template.toml
 for f in LICENSE "$template"; do
   [ -f "$f" ] || { echo "build-bundle: missing $f" >&2; exit 1; }
 done
@@ -85,7 +85,7 @@ mkdir -p "$(dirname "$out")"
   done
   printf '\n---\n\n<a id="%s"></a>\n\n' "$(anchor "$template")"
   printf '# Manifest template\n\nSource: `%s`. Copy it into the project and fill it in during setup.\n\n' "$template"
-  printf '```yaml\n'
+  printf '```toml\n'
   cat "$template"
   printf '```\n'
   # The license travels with the bundle, so a standalone copy keeps the notice.

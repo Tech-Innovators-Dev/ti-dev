@@ -7,7 +7,7 @@ Model choice is the largest cost and quality lever in a fleet, and this area own
 ## Rules
 
 1. **Three tiers.** The manifest maps light, standard and strong to the platform's concrete models; setup detects what is available. The default is standard, a mid-size model.
-2. **Every role has a tier in the manifest:** each lane, built-in delegate, procedure step, scheduled-run step and the main session. Setup shows the shipped defaults and asks only for changes; the owner can change them later.
+2. **Every role has a tier in the manifest:** each archetype (lanes get their archetype's default tier, which a lane's own tier can override), built-in delegate, procedure step, scheduled-run step and the main session. Setup shows the shipped defaults and asks only for changes; the owner can change them later.
 3. **Shipped defaults.**
    - **Standard:** the main session and most lanes (UI, API, platform, design, docs, context refresher, fleet analyst), built-in search and general delegates, and the verifier's routine stamps.
    - **Strong:** data and infrastructure lanes; the fleet designer; planning (plan-ready packets, cross-lane scope locks, the backlog planner, architecture decisions); important QA (the verifier on escalation triggers such as schema, authz or security, or novel cross-lane behavior; the deep-review gate; security reviews); and anything that needs extra thinking, escalated per call.

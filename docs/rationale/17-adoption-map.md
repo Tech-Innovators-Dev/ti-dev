@@ -29,9 +29,9 @@ One per-project manifest replaces every hard-coded list. Conceptual keys:
 - **forbidden remote hosts**.
 - **ask commands**: patterns that always need the owner, with reasons.
 - **heavy commands and capacity thresholds**.
-- **models**: the tier map (light, standard and strong to the platform's concrete models); a tier for every role (each lane, built-in delegate, procedure step, scheduled-run step and the main session) with shipped defaults ([12](12-model-policy-and-spend.md)); escalation triggers that move a call to strong.
+- **models**: the tier map (light, standard and strong to the platform's concrete models); a tier for every role (each archetype, built-in delegate, procedure step, scheduled-run step and the main session; lanes get their archetype's default tier, which a lane's own tier can override) with shipped defaults ([12](12-model-policy-and-spend.md)); escalation triggers that move a call to strong.
 - **naming guard**: optional data naming convention and exceptions.
-- **lanes**: name, archetype, ownership, persona.
+- **lanes**: name, archetype, ownership, persona, optional tier.
 - **stamps**: families in use; verifier escalation uses the triggers under **models**.
 - **board**: location, sections omitted at session start, size limit, resolved rows kept, resolved-age days, archive location ([10](10-board-and-backlog-engine.md)).
 - **closeout**: scratch retention days, handoff retention days ([09](09-branching-and-cleanup.md)).
