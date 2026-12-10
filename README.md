@@ -26,7 +26,7 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 | `dist/` | `ti-workspace-kit.md`, everything in one file for agents that take a single document. |
 | `catalog/` | Reusable routines, skills, prompts and tools as documentation, one folder per entry with an `entry.toml`, a platform-neutral core and per-platform adapters. See [catalog/README.md](catalog/README.md); first entry: [weekly agent health check](catalog/routines/weekly-health-check/routine.md). |
 | `kit/` | The kit itself: [BOOTSTRAP.md](kit/BOOTSTRAP.md) (the copy-paste setup prompt), [HANDOFF.md](kit/HANDOFF.md) (the builder brief) and `templates/manifest.template.toml` (the commented per-project manifest with every key and default). |
-| `docs/architecture/` | Decision records for the repo itself. Start at [adr-0001](docs/architecture/adr-0001-catalog-plus-kit.md). |
+| `docs/architecture/` | Decision records for the repo ([adr-0001](docs/architecture/adr-0001-catalog-plus-kit.md)) and the AI Hub's C4 views and decisions D1 to D20 ([hub/](docs/architecture/hub/README.md)). |
 
 ## Key defaults
 

@@ -17,13 +17,14 @@ fail=0
 tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/ti-check.XXXXXX") || exit 2
 trap 'rm -rf "$tmpdir"' EXIT INT TERM
 
-targets="kit README.md CHANGELOG.md docs dist core tests"
+targets="kit README.md CHANGELOG.md docs/rationale $(ls docs/architecture/*.md) dist core tests"
 # Catalog: the README and every platform-neutral entry. Entries for one
 # platform, and every entry's adapters/ folder, may name their platform.
 catalog_neutral=$(grep -l '^platform = "neutral"' catalog/*/*/entry.toml 2>/dev/null | sed 's|/entry.toml$||')
 targets="$targets catalog/README.md $catalog_neutral"
 
 # 1. Banned terms. Scans only the platform-neutral layers listed in $targets.
+# docs/architecture/hub/ records product decisions that name vendors, so it is not scanned.
 # Platform adapters (adapters/, added in a later phase, and catalog adapters/
 # folders) are exempt by design, because they must name their platform. tooling/ holds this list, so it is not scanned.
 cat > "$tmpdir/banned" <<'EOF'

@@ -63,7 +63,7 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 | `dist/` | `ti-workspace-kit.md`, everything in one file for agents that take a single document. |
 | `catalog/` | Reusable routines, skills, prompts and tools as documentation, one folder per entry with an `entry.toml`, a platform-neutral core and per-platform adapters. See [catalog/README.md](../catalog/README.md); first entry: [weekly agent health check](../catalog/routines/weekly-health-check/routine.md). |
 | `kit/` | The kit itself: [BOOTSTRAP.md](#kit-kit-bootstrap) (the copy-paste setup prompt), [HANDOFF.md](#kit-kit-handoff) (the builder brief) and `templates/manifest.template.toml` (the commented per-project manifest with every key and default). |
-| `docs/architecture/` | Decision records for the repo itself. Start at [adr-0001](../docs/architecture/adr-0001-catalog-plus-kit.md). |
+| `docs/architecture/` | Decision records for the repo ([adr-0001](../docs/architecture/adr-0001-catalog-plus-kit.md)) and the AI Hub's C4 views and decisions D1 to D20 ([hub/](../docs/architecture/hub/README.md)). |
 
 ## Key defaults
 
@@ -1684,6 +1684,9 @@ Agents act on their own and read untrusted content. This area protects secrets, 
 All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
+
+### AI Hub architecture record
+- Added [docs/architecture/hub/](../docs/architecture/hub/README.md): the AI Hub's C4 context, containers and components, the Level 4 conventions, and one decision record per decision D1 to D20 (D10 deferred). Client and person names are left out; the folder names vendors, so the neutral-term scan skips it.
 
 ### Layout: kit and tooling folders
 - Moved `BOOTSTRAP.md`, `HANDOFF.md` and `templates/` into `kit/`, and `tools/validate.py`, `scripts/check.sh` and `scripts/build-bundle.sh` into `tooling/`. Paths in the README, the kit, the validator, tests, core comments and the catalog follow the move. The bundle keeps the same content.

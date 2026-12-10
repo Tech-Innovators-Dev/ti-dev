@@ -4,6 +4,9 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
 
+### AI Hub architecture record
+- Added [docs/architecture/hub/](docs/architecture/hub/README.md): the AI Hub's C4 context, containers and components, the Level 4 conventions, and one decision record per decision D1 to D20 (D10 deferred). Client and person names are left out; the folder names vendors, so the neutral-term scan skips it.
+
 ### Layout: kit and tooling folders
 - Moved `BOOTSTRAP.md`, `HANDOFF.md` and `templates/` into `kit/`, and `tools/validate.py`, `scripts/check.sh` and `scripts/build-bundle.sh` into `tooling/`. Paths in the README, the kit, the validator, tests, core comments and the catalog follow the move. The bundle keeps the same content.
 - Added [docs/architecture/adr-0001-catalog-plus-kit.md](docs/architecture/adr-0001-catalog-plus-kit.md), the decision record for the repository layout.
