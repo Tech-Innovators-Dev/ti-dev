@@ -4,6 +4,10 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
 
+### AI Hub contracts: Workflow and Source
+- Added JSON Schema 2020-12 files in [core/schema/hub/v1alpha1/](core/schema/hub/README.md): shared definitions, Workflow (trigger, budgets, `runAs`, steps of type agent, tool, branch, parallel and humanApproval) and Source (connection, `auth.mode`, usage note, refresh).
+- Added generic examples in `examples/` and `tooling/validate_hub.py`, which validates schemas and resources, checks step names and jump targets, and reads YAML with 1.2 booleans. `tooling/check.sh` runs it. It needs `jsonschema` and `PyYAML`, pinned in `tooling/requirements-dev.txt`; the kit's own validator stays standard-library only.
+
 ### AI Hub architecture record
 - Added [docs/architecture/hub/](docs/architecture/hub/README.md): the AI Hub's C4 context, containers and components, the Level 4 conventions, and one decision record per decision D1 to D20 (D10 deferred). Client and person names are left out; the folder names vendors, so the neutral-term scan skips it.
 

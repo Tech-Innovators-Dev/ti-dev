@@ -20,8 +20,9 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 | Path | What it holds |
 |---|---|
 | `docs/rationale/` | One file per area (01–19). Start at [docs/rationale/00-overview.md](docs/rationale/00-overview.md); the build plan is [docs/rationale/17-adoption-map.md](docs/rationale/17-adoption-map.md). |
-| `core/` | `schema/manifest-rules.toml` (source, type, default and choices for every manifest key) and `rules/registry.toml` (the canonical core rules). |
-| `tooling/` | `validate.py` checks the manifest template, a filled manifest, the rules registry, the question bank and the catalog. Python 3.11+, standard library only. `check.sh` checks the docs; `build-bundle.sh` builds the single-file bundle. |
+| `core/` | `schema/hub/` (the AI Hub's JSON Schemas, see [core/schema/hub/README.md](core/schema/hub/README.md)), `schema/manifest-rules.toml` (source, type, default and choices for every manifest key) and `rules/registry.toml` (the canonical core rules). |
+| `tooling/` | `validate.py` checks the manifest template, a filled manifest, the rules registry, the question bank and the catalog. Python 3.11+, standard library only. `validate_hub.py` checks Hub resources and needs `requirements-dev.txt`. `check.sh` checks the docs; `build-bundle.sh` builds the single-file bundle. |
+| `examples/` | Generic AI Hub resources that validate against `core/schema/hub/`. See [examples/README.md](examples/README.md). |
 | `tests/` | Unit tests for the validator and a filled manifest fixture. |
 | `dist/` | `ti-workspace-kit.md`, everything in one file for agents that take a single document. |
 | `catalog/` | Reusable routines, skills, prompts and tools as documentation, one folder per entry with an `entry.toml`, a platform-neutral core and per-platform adapters. See [catalog/README.md](catalog/README.md); first entry: [weekly agent health check](catalog/routines/weekly-health-check/routine.md). |

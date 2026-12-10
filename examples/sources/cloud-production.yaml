@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../core/schema/hub/v1alpha1/source.schema.json
+# A generic production cloud account, connected read-only.
+apiVersion: hub.example.com/v1alpha1
+kind: Source
+metadata:
+  name: cloud-production
+  title: Production cloud account
+  owner: group:ops
+spec:
+  area: deployedEnvironment
+  type: cloudAccount
+  connection:
+    provider: example-cloud
+    account: "123456789012"
+    secretRef:
+      store: secrets
+      key: sources/cloud-production/read-only-role
+  auth:
+    mode: service
+  usageNote: >
+    Production for the customer portal and API. Staging lives in a
+    separate account. Ops owns this account; changes need their approval.
+  refresh:
+    schedule: "0 3 * * *"
+    timeZone: America/New_York
+    onChange: webhook
+    conflicts: raiseToAdmin
+status:
+  lastRefreshed: "2026-12-06T05:00:00Z"
+  terraform: imported
+  summaryRef: sources/cloud-production/summary.md

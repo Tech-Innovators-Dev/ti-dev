@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../core/schema/hub/v1alpha1/workflow.schema.json
+# A generic expense approval: two checks run in parallel, small amounts
+# approve themselves, and everything else waits for the manager.
+apiVersion: hub.example.com/v1alpha1
+kind: Workflow
+metadata:
+  name: expense-approval
+  title: Expense approval
+  description: Check a submitted expense, then approve it automatically or route it to the submitter's manager.
+  labels:
+    hub.example.com/package: forms-and-approvals
+spec:
+  trigger:
+    type: form
+    form: expense-report
+  runAs: requester
+  budgets:
+    maxTurns: 20
+    maxCost:
+      currency: USD
+      amount: "0.50"
+    maxDuration: PT72H
+  steps:
+    - name: checks
+      type: parallel
+      join: all
+      onBranchError: fail
+      branches:
+        - name: policy-check
+          type: agent
+          role: form-checker
+          instructions: Check the expense against the company expense policy.
+          tools:
+            - policy.lookup
+          input:
+            expense: trigger.submission
+          output:
+            name: policyResult
+            schema:
+              type: object
+              required: [withinPolicy, reason]
+              properties:
+                withinPolicy: { type: boolean }
+                reason: { type: string }
+        - name: receipt-check
+          type: tool
+          tool: documents.extract_receipt
+          input:
+            file: trigger.submission.receipt
+          output:
+            name: expenseFields
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount: { type: number }
+      next: route
+    - name: route
+      type: branch
+      cases:
+        - when: policyResult.withinPolicy && expenseFields.amount <= 100.0
+          next: auto-approve
+      default: manager-approval
+    - name: manager-approval
+      type: humanApproval
+      approver: role:manager
+      riskTier: standard
+      reminder: PT24H
+      timeout: P7D
+      onReject: notify-submitter
+      next: auto-approve
+    - name: auto-approve
+      type: tool
+      tool: forms.update_status
+      runAs: service
+      next: notify-submitter
+    - name: notify-submitter
+      type: tool
+      tool: notify.submitter
+status:
+  phase: active
+  revision: 3

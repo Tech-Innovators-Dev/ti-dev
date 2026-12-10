@@ -5,8 +5,8 @@
 #   3. area files have the six headings in order
 #   4. dist/ matches a fresh build
 #   5. manifest template, rules registry, question bank and catalog validate,
-#      and the unit tests pass
-#      (python3 3.11 or newer)
+#      Hub schemas and resources validate, and the unit tests pass
+#      (python3 3.11 or newer; Hub checks need tooling/requirements-dev.txt)
 set -u
 LC_ALL=C
 export LC_ALL
@@ -17,14 +17,15 @@ fail=0
 tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/ti-check.XXXXXX") || exit 2
 trap 'rm -rf "$tmpdir"' EXIT INT TERM
 
-targets="kit README.md CHANGELOG.md docs/rationale $(ls docs/architecture/*.md) dist core tests"
+targets="kit README.md CHANGELOG.md docs dist core tests"
 # Catalog: the README and every platform-neutral entry. Entries for one
 # platform, and every entry's adapters/ folder, may name their platform.
 catalog_neutral=$(grep -l '^platform = "neutral"' catalog/*/*/entry.toml 2>/dev/null | sed 's|/entry.toml$||')
 targets="$targets catalog/README.md $catalog_neutral"
 
 # 1. Banned terms. Scans only the platform-neutral layers listed in $targets.
-# docs/architecture/hub/ records product decisions that name vendors, so it is not scanned.
+# Hub folders (docs/architecture/hub, core/schema/hub) record product decisions
+# and open standards that name vendors, so they are not scanned; nor is examples/.
 # Platform adapters (adapters/, added in a later phase, and catalog adapters/
 # folders) are exempt by design, because they must name their platform. tooling/ holds this list, so it is not scanned.
 cat > "$tmpdir/banned" <<'EOF'
@@ -38,7 +39,7 @@ swappiness
 jira
 monday
 EOF
-if grep -rniEI --exclude-dir=__pycache__ --exclude-dir=adapters -f "$tmpdir/banned" $targets > "$tmpdir/hits" 2>/dev/null; then
+if grep -rniEI --exclude-dir=__pycache__ --exclude-dir=adapters --exclude-dir=hub --exclude=test_validate_hub.py -f "$tmpdir/banned" $targets > "$tmpdir/hits" 2>/dev/null; then
   echo "FAIL banned terms:"
   sed 's/^/  /' "$tmpdir/hits" | cut -c1-160
   fail=1
@@ -106,6 +107,12 @@ else
   cat "$tmpdir/out"; fail=1
 fi
 if python3 tooling/validate.py catalog > "$tmpdir/out" 2>&1; then
+  cat "$tmpdir/out"
+else
+  cat "$tmpdir/out"; fail=1
+fi
+# Hub schemas and resources need the pinned dev packages in tooling/requirements-dev.txt.
+if python3 tooling/validate_hub.py > "$tmpdir/out" 2>&1; then
   cat "$tmpdir/out"
 else
   cat "$tmpdir/out"; fail=1

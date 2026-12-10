@@ -1,0 +1,494 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hub.example.com/schemas/v1alpha1/workflow.schema.json",
+  "title": "Workflow",
+  "description": "One client workflow: a trigger, run budgets and steps (decision D11).",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "$ref": "common.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "const": "Workflow"
+    },
+    "metadata": {
+      "$ref": "common.schema.json#/$defs/metadata"
+    },
+    "spec": {
+      "type": "object",
+      "required": [
+        "trigger",
+        "steps"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "trigger": {
+          "$ref": "#/$defs/trigger"
+        },
+        "budgets": {
+          "$ref": "common.schema.json#/$defs/budgets"
+        },
+        "runAs": {
+          "$ref": "common.schema.json#/$defs/runAs"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        }
+      }
+    },
+    "status": {
+      "description": "Written by the Hub, never by hand.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "phase": {
+          "enum": [
+            "draft",
+            "validated",
+            "active",
+            "retired"
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  },
+  "$defs": {
+    "trigger": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "manual",
+            "chat",
+            "form",
+            "webhook",
+            "event",
+            "schedule"
+          ]
+        },
+        "source": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "event": {
+          "type": "string",
+          "minLength": 1
+        },
+        "form": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "schedule": {
+          "$ref": "common.schema.json#/$defs/cron"
+        },
+        "timeZone": {
+          "$ref": "common.schema.json#/$defs/timeZone"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "schedule"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "schedule",
+              "timeZone"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "webhook",
+                  "event"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "form"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "form"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "description": "Each output has a schema, so a bad handoff fails its check.",
+      "type": "object",
+      "required": [
+        "schema"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]*$"
+        },
+        "schema": {
+          "type": "object"
+        }
+      }
+    },
+    "stepBase": {
+      "type": "object",
+      "required": [
+        "name",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "type": {
+          "enum": [
+            "agent",
+            "tool",
+            "branch",
+            "parallel",
+            "humanApproval"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "runAs": {
+          "$ref": "common.schema.json#/$defs/runAs"
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "output": {
+          "$ref": "#/$defs/output"
+        },
+        "next": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "budgets": {
+          "$ref": "common.schema.json#/$defs/budgets"
+        }
+      }
+    },
+    "step": {
+      "description": "A step; its type picks the shape it must match.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/stepBase"
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "agent"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/agentStep"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "tool"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/toolStep"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "branch"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/branchStep"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "parallel"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/parallelStep"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "humanApproval"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/humanApprovalStep"
+          }
+        }
+      ]
+    },
+    "agentStep": {
+      "type": "object",
+      "required": [
+        "type",
+        "role"
+      ],
+      "properties": {
+        "type": {
+          "const": "agent"
+        },
+        "role": {
+          "description": "Stable role ID; display names are separate.",
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "instructions": {
+          "type": "string"
+        },
+        "tools": {
+          "description": "The only tools this step's agent can call.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*$"
+          },
+          "uniqueItems": true
+        },
+        "name": true,
+        "title": true,
+        "runAs": true,
+        "input": true,
+        "output": true,
+        "next": true,
+        "budgets": true
+      },
+      "additionalProperties": false
+    },
+    "toolStep": {
+      "type": "object",
+      "required": [
+        "type",
+        "tool"
+      ],
+      "properties": {
+        "type": {
+          "const": "tool"
+        },
+        "tool": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*$"
+        },
+        "params": {
+          "type": "object"
+        },
+        "name": true,
+        "title": true,
+        "runAs": true,
+        "input": true,
+        "output": true,
+        "next": true,
+        "budgets": true
+      },
+      "additionalProperties": false
+    },
+    "branchStep": {
+      "type": "object",
+      "required": [
+        "type",
+        "cases",
+        "default"
+      ],
+      "properties": {
+        "type": {
+          "const": "branch"
+        },
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "when",
+              "next"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "when": {
+                "$ref": "common.schema.json#/$defs/cel"
+              },
+              "next": {
+                "$ref": "common.schema.json#/$defs/name"
+              }
+            }
+          }
+        },
+        "default": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "name": true,
+        "title": true,
+        "runAs": true,
+        "input": true,
+        "output": true,
+        "budgets": true
+      },
+      "additionalProperties": false
+    },
+    "parallelStep": {
+      "type": "object",
+      "required": [
+        "type",
+        "branches"
+      ],
+      "properties": {
+        "type": {
+          "const": "parallel"
+        },
+        "join": {
+          "description": "all waits for every branch; any continues after the first success; first takes the first result and cancels the rest.",
+          "enum": [
+            "all",
+            "any",
+            "first"
+          ],
+          "default": "all"
+        },
+        "onBranchError": {
+          "enum": [
+            "fail",
+            "continue"
+          ],
+          "default": "fail"
+        },
+        "branches": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        },
+        "name": true,
+        "title": true,
+        "runAs": true,
+        "input": true,
+        "output": true,
+        "next": true,
+        "budgets": true
+      },
+      "additionalProperties": false
+    },
+    "humanApprovalStep": {
+      "type": "object",
+      "required": [
+        "type",
+        "approver"
+      ],
+      "properties": {
+        "type": {
+          "const": "humanApproval"
+        },
+        "approver": {
+          "description": "A rule such as role:manager, group:finance or user:<id>.",
+          "type": "string",
+          "pattern": "^(role|group|user|rule):[A-Za-z0-9][-A-Za-z0-9_.]*$"
+        },
+        "riskTier": {
+          "enum": [
+            "routine",
+            "standard",
+            "high"
+          ]
+        },
+        "reminder": {
+          "$ref": "common.schema.json#/$defs/duration"
+        },
+        "timeout": {
+          "$ref": "common.schema.json#/$defs/duration"
+        },
+        "onTimeout": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "onReject": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "signature": {
+          "description": "True when the approval signs a regulated record.",
+          "type": "boolean"
+        },
+        "name": true,
+        "title": true,
+        "runAs": true,
+        "input": true,
+        "output": true,
+        "next": true,
+        "budgets": true
+      },
+      "additionalProperties": false
+    }
+  }
+}
