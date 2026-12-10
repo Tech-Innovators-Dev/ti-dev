@@ -22,10 +22,11 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 | `docs/rationale/` | One file per area (01–19). Start at [docs/rationale/00-overview.md](docs/rationale/00-overview.md); the build plan is [docs/rationale/17-adoption-map.md](docs/rationale/17-adoption-map.md). |
 | `templates/` | `manifest.template.toml`, the commented per-project manifest with every key and default. |
 | `core/` | `schema/manifest-rules.toml` (source, type, default and choices for every manifest key) and `rules/registry.toml` (the canonical core rules). |
-| `tools/` | `validate.py` checks the manifest template, a filled manifest and the rules registry. Python 3.11+, standard library only. |
+| `tools/` | `validate.py` checks the manifest template, a filled manifest, the rules registry, the question bank and the catalog. Python 3.11+, standard library only. |
 | `tests/` | Unit tests for the validator and a filled manifest fixture. |
 | `scripts/` | `check.sh` checks the docs; `build-bundle.sh` builds the single-file bundle. |
 | `dist/` | `ti-workspace-kit.md`, everything in one file for agents that take a single document. |
+| `catalog/` | Reusable routines, skills, prompts and tools as documentation, one folder per entry with an `entry.toml`, a platform-neutral core and per-platform adapters. See [catalog/README.md](catalog/README.md); first entry: [weekly agent health check](catalog/routines/weekly-health-check/routine.md). |
 | [HANDOFF.md](HANDOFF.md) | The builder brief for turning the guidelines into an installable kit. |
 | [BOOTSTRAP.md](BOOTSTRAP.md) | The copy-paste setup prompt. |
 

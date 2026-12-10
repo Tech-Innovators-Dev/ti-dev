@@ -59,10 +59,11 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 | `docs/rationale/` | One file per area (01–19). Start at [docs/rationale/00-overview.md](#kit-docs-rationale-00-overview); the build plan is [docs/rationale/17-adoption-map.md](#kit-docs-rationale-17-adoption-map). |
 | `templates/` | `manifest.template.toml`, the commented per-project manifest with every key and default. |
 | `core/` | `schema/manifest-rules.toml` (source, type, default and choices for every manifest key) and `rules/registry.toml` (the canonical core rules). |
-| `tools/` | `validate.py` checks the manifest template, a filled manifest and the rules registry. Python 3.11+, standard library only. |
+| `tools/` | `validate.py` checks the manifest template, a filled manifest, the rules registry, the question bank and the catalog. Python 3.11+, standard library only. |
 | `tests/` | Unit tests for the validator and a filled manifest fixture. |
 | `scripts/` | `check.sh` checks the docs; `build-bundle.sh` builds the single-file bundle. |
 | `dist/` | `ti-workspace-kit.md`, everything in one file for agents that take a single document. |
+| `catalog/` | Reusable routines, skills, prompts and tools as documentation, one folder per entry with an `entry.toml`, a platform-neutral core and per-platform adapters. See [catalog/README.md](../catalog/README.md); first entry: [weekly agent health check](../catalog/routines/weekly-health-check/routine.md). |
 | [HANDOFF.md](#kit-handoff) | The builder brief for turning the guidelines into an installable kit. |
 | [BOOTSTRAP.md](#kit-bootstrap) | The copy-paste setup prompt. |
 
@@ -1716,6 +1717,11 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 - `tools/validate.py questions` checks the bank: fields, unique ids, that each key exists and is asked, option types, closed value sets and counts, no free answers for closed value sets, recommendations, `requires` syntax, paths, value types and closed sets, order, and that a question's conditions include its key's, `confirm` only with `detect`, rationale paths, and that every ask key is asked once or listed in `not_asked`. `scripts/check.sh` runs it.
 - The validator requires `schema` to be the integer 1, reports malformed `requires` values and rationale paths as errors, and turns any other unexpected malformed input into exit status 2 instead of a traceback.
 - BOOTSTRAP.md step 3 takes its questions only from the question bank. Rationale 17's setup flow defers to the bank, shows shipped defaults and detected values on the proposal screen, and lists the setup topics that have no manifest key yet.
+
+### Catalog
+- Added `catalog/` for reusable routines, skills, prompts and tools, kept as documentation; nothing installs or schedules itself. Each entry is a folder with `entry.toml` (id, kind, platform, version, permissions, connectors and, for routines, schedule, budget and tiers), a platform-neutral core, and optional `adapters/<platform>.md` that map the core to a platform's newest native tools. `catalog/README.md` documents the layout.
+- First entry: `catalog/routines/weekly-health-check/`. It merges the weekly agent health check prompt with the rationale 15 optimization run: a no-model skip check, a snapshot on the collect tier, measuring last week's experiments, ten finding areas including spend and platform updates, reversible experiments with metric, time box and rollback, and a scorecard report with numbered proposals. Adapters: one for the first platform and `generic.md`, the template for others.
+- `tools/validate.py catalog` checks every entry; `scripts/check.sh` runs it, checks links in catalog Markdown, and scans the catalog README and neutral entries for banned terms, skipping `adapters/` folders.
 
 ## 0.1.4 (2026-10-23)
 
