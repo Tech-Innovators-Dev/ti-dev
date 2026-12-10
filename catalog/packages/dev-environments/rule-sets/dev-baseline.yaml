@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../../../core/schema/hub/v1alpha1/rule-set.schema.json
+# The baseline discovery checks against. Each failed rule becomes a gap with a proposed fix.
+apiVersion: hub.example.com/v1alpha1
+kind: RuleSet
+metadata:
+  name: dev-baseline
+  title: Dev environment baseline
+spec:
+  rules:
+    - id: org-second-factor
+      title: Second factor for every member
+      text: The version-control organization requires a second factor for every member.
+      severity: required
+      appliesTo: [package]
+    - id: protected-main
+      title: Protected main branch
+      text: Every repo protects its main branch with required reviews, required checks and code owners.
+      severity: required
+      appliesTo: [package]
+    - id: one-step-dev-environment
+      title: Dev environment in one step
+      text: Every repo has a dev container, an agent briefing file and a setup that works in one step.
+      severity: required
+      appliesTo: [package]
+    - id: ci-with-scanning
+      title: CI with scanning
+      text: Every repo has a CI pipeline with secret scanning and dependency updates.
+      severity: required
+      appliesTo: [package]
+    - id: separate-environments
+      title: Separate environments, no stored keys
+      text: Dev, staging and production are separate accounts; deploys use short-lived credentials and audit logging is on.
+      severity: required
+      appliesTo: [package]
+    - id: business-data-owned
+      title: Business data in a company-owned database
+      text: Each project's business data sits in a database the company owns, with backups on; the Hub keeps only connection strings, in the secrets manager.
+      severity: required
+      appliesTo: [package]
+    - id: regulated-traceability
+      title: Traceability for regulated projects
+      text: Requirements link to changes, tests and releases, and each release has a signed approval. Applies only when a regulated preset is on.
+      severity: advisory
+      appliesTo: [package]

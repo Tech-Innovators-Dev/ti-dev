@@ -11,6 +11,8 @@ Rules are standing policies agents follow without reminders. Some load into ever
 3. When a rule changes, move the old narrative verbatim to the dated history archive.
 4. Rules are policy. Lists of open items belong on the board.
 5. Scope path-specific rules so they match both from the outer workspace and from inside a nested repo.
+6. **Write for the reader** (rule `docs-layered-for-the-reader`). Technical docs follow the C4 levels, from system context down to code, and every doc uses progressive disclosure: the answer first, detail behind it.
+7. **Decisions in one shape** (rule `decisions-in-sbar`). A decision put to a person states situation, background, assessment and recommendation, names the recommended option first and says how to undo it.
 
 ## Architecture
 

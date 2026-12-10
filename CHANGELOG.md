@@ -4,6 +4,42 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
 
+### Agent context for this repo
+- Added root agent instruction files for the first platform: working rules, two procedures (adding a catalog entry, syncing schemas to the runtime repo), allowed check commands and a hook that runs `tooling/check.sh` before an agent finishes. They are exempt from the neutral scan; `CONTRIBUTING.md` now holds the neutral copy of the hard rules and is scanned.
+
+### Front door
+- The README opens with an index of the repo's parts (catalog, kit, Hub design, Hub schemas). Added `CONTRIBUTING.md`: setup, adding an entry, changing a schema, checks before commit and the version scheme (`VERSION` for the kit and schemas, `spec.version` per entry). The builder brief's phase line is current.
+
+### Catalog: Forms and Approvals and chat-with-data packages
+- Added the Form schema (`form.schema.json`) and `tooling/validate_hub.py` checks that every form field has a data policy and a place in the layout, and that both name only declared fields.
+- Added `catalog/packages/forms-and-approvals/` (an expense report form and its approval workflow) and `catalog/packages/chat-with-data/` (a question-answering workflow over governed data), each with a neutral core and generic and platform adapters.
+
+### Catalog: Dev Environments package
+- Added `catalog/packages/dev-environments/`: the package resource, its neutral core (what it sets up, the ten onboarding steps, dev agent roles by tier, the review pipeline and stamps, default rules), the default setup workflow, the dev baseline rule set, and generic and platform adapters for the coding connector.
+- The plain-language plan skill moved from `examples/` into `catalog/skills/`. Catalog folders may hold further Hub resources (workflows, rule sets) beside `entry.yaml`; all of them validate.
+- `tooling/check.sh` allows a YAML line that holds only a Hub resource's own field name for its tool servers, which is product vocabulary.
+
+### Catalog: entries are AI Hub resources
+- Catalog entries are now `entry.yaml` in the Hub envelope (a routine, skill, package or tool server) and validate against `core/schema/hub/`. The weekly health check moved from `entry.toml`, gained a `rules` list and the Hub tiers small, mid and large. `tooling/validate.py catalog` is gone; `tooling/validate_hub.py` checks entries, rule ids, rationale, core files and the generic adapter. See [ADR-0002](docs/architecture/adr-0002-catalog-entries-are-hub-resources.md).
+- Added top-level `adapters/` with a template and the first platform's conventions: tier-to-model map, the latest-model rule, dev agent roles and native mechanisms. The health check's platform adapter keeps only what is specific to it.
+- New routines: server monitoring, AI context refresh and transcript review, each with a neutral core, a generic adapter and a platform adapter.
+- The registry gains three rules, `docs-layered-for-the-reader`, `decisions-in-sbar` and `confirm-before-saving-memory`, owned by rationale 04 and 13.
+
+### AI Hub contracts: the rest of Level 4
+- Added schemas for the remaining resource kinds (tool servers, packages, approval policies, routines, rule sets and skills), the tool definition with Hub `_meta` fields, the handoff object as a CloudEvents event, and the RFC 9457 error object. Each has a generic example; message examples live in `examples/messages/`.
+- `tooling/validate_hub.py` also checks message examples against their schema and that a Skill's folder holds a skill file whose front matter names it. The trace attribute list is in `docs/architecture/hub/conventions.md`.
+
+### AI Hub contracts: Workflow and Source
+- Added JSON Schema 2020-12 files in [core/schema/hub/v1alpha1/](core/schema/hub/README.md): shared definitions, Workflow (trigger, budgets, `runAs`, steps of type agent, tool, branch, parallel and humanApproval) and Source (connection, `auth.mode`, usage note, refresh).
+- Added generic examples in `examples/` and `tooling/validate_hub.py`, which validates schemas and resources, checks step names and jump targets, and reads YAML with 1.2 booleans. `tooling/check.sh` runs it. It needs `jsonschema` and `PyYAML`, pinned in `tooling/requirements-dev.txt`; the kit's own validator stays standard-library only.
+
+### AI Hub architecture record
+- Added [docs/architecture/hub/](docs/architecture/hub/README.md): the AI Hub's C4 context, containers and components, the Level 4 conventions, and one decision record per decision D1 to D20 (D10 deferred). Client and person names are left out; the folder names vendors, so the neutral-term scan skips it.
+
+### Layout: kit and tooling folders
+- Moved `BOOTSTRAP.md`, `HANDOFF.md` and `templates/` into `kit/`, and `tools/validate.py`, `scripts/check.sh` and `scripts/build-bundle.sh` into `tooling/`. Paths in the README, the kit, the validator, tests, core comments and the catalog follow the move. The bundle keeps the same content.
+- Added [docs/architecture/adr-0001-catalog-plus-kit.md](docs/architecture/adr-0001-catalog-plus-kit.md), the decision record for the repository layout.
+
 ### Repackaging phase 1: cut
 - Moved `guidelines/` to `docs/rationale/`. The files are now maintainer rationale; the package's rules registry, schema and adapters arrive in later phases. Paths in the README, HANDOFF, BOOTSTRAP, manifest template and scripts follow the move.
 - Manifest template: role tiers are keyed by archetype (`archetype.ui`, `archetype.data`, ...) instead of fixed lane names, and each lane gains an optional `tier` that overrides its archetype default.

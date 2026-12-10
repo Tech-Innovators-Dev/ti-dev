@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tooling/check.sh)",
+      "Bash(sh tooling/check.sh)",
+      "Bash(tooling/build-bundle.sh)",
+      "Bash(sh tooling/build-bundle.sh)",
+      "Bash(python3 tooling/validate.py:*)",
+      "Bash(python3 tooling/validate_hub.py:*)",
+      "Bash(python3 -m unittest:*)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-on-stop.sh" } ] }
+    ]
+  }
+}

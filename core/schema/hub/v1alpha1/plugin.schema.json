@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hub.example.com/schemas/v1alpha1/plugin.schema.json",
+  "title": "Plugin",
+  "description": "An MCP server (the vendor's or one the Hub runs) plus a signed Hub manifest. Loaded only when enabled; versioned on its own.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "$ref": "common.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "const": "Plugin"
+    },
+    "metadata": {
+      "$ref": "common.schema.json#/$defs/metadata"
+    },
+    "spec": {
+      "type": "object",
+      "required": [
+        "version",
+        "server",
+        "auth",
+        "tools"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "server": {
+          "type": "object",
+          "required": [
+            "mode"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "enum": [
+                "vendorHosted",
+                "hubRun"
+              ]
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "image": {
+              "type": "string"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "mode": {
+                    "const": "vendorHosted"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "url"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "mode": {
+                    "const": "hubRun"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "image"
+                ]
+              }
+            }
+          ]
+        },
+        "auth": {
+          "type": "object",
+          "required": [
+            "mode"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "enum": [
+                "perUser",
+                "service"
+              ]
+            }
+          }
+        },
+        "tools": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "tool.schema.json"
+          }
+        },
+        "egress": {
+          "description": "Network allowlist for the adapter.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9*.-]+$"
+          },
+          "uniqueItems": true
+        },
+        "circuitBreaker": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "failures": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "window": {
+              "$ref": "common.schema.json#/$defs/duration"
+            },
+            "cooldown": {
+              "$ref": "common.schema.json#/$defs/duration"
+            }
+          }
+        },
+        "signature": {
+          "description": "Signature over the manifest; required before publish.",
+          "type": "string"
+        },
+        "layoutHints": {
+          "description": "Used only during onboarding, never at runtime.",
+          "type": "object"
+        }
+      }
+    }
+  }
+}

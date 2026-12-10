@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../core/schema/hub/v1alpha1/package.schema.json
+# A generic package: ticket work across chat, a support system and a dev tracker.
+apiVersion: hub.example.com/v1alpha1
+kind: Package
+metadata:
+  name: service-tickets
+  title: Service Tickets
+spec:
+  version: "0.1.0"
+  release: 2
+  department: support
+  plugins:
+    - name: ticket-tracker
+      versions: ">=1.2.0 <2.0.0"
+    - name: support-desk
+      versions: ">=0.3.0 <1.0.0"
+  skills:
+    - plain-language-plan
+  workflows:
+    - escalate-case
+  ruleSets:
+    - instruction-baseline
+  approvalPolicy: routine-changes
+  onboarding: >
+    Connect the support desk and the dev tracker, confirm which channels and
+    email domains may raise tickets, and confirm the field and status map.
+  evals: evals/service-tickets/

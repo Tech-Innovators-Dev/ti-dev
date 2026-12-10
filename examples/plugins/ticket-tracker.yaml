@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../core/schema/hub/v1alpha1/plugin.schema.json
+# A generic ticket tracker plugin served by the vendor's own MCP server.
+apiVersion: hub.example.com/v1alpha1
+kind: Plugin
+metadata:
+  name: ticket-tracker
+  title: Ticket tracker
+spec:
+  version: "1.2.0"
+  server:
+    mode: vendorHosted
+    url: https://mcp.tracker.example.com/
+  auth:
+    mode: perUser
+  egress:
+    - mcp.tracker.example.com
+  circuitBreaker:
+    failures: 5
+    window: PT60S
+    cooldown: PT30S
+  tools:
+    - name: search_tickets
+      title: Search tickets
+      description: Find tickets by text, status or assignee.
+      inputSchema:
+        type: object
+        required: [query]
+        properties:
+          query: { type: string }
+      annotations:
+        readOnlyHint: true
+      _meta:
+        com.example.hub/dataPolicy: none
+        com.example.hub/timeout: PT10S
+        com.example.hub/retryable: [TOOL_TIMEOUT, RATE_LIMITED]
+    - name: create_ticket
+      title: Create ticket
+      description: Create an internal ticket and return its key.
+      inputSchema:
+        type: object
+        required: [title, board]
+        properties:
+          title: { type: string }
+          board: { type: string }
+      outputSchema:
+        type: object
+        required: [key]
+        properties:
+          key: { type: string }
+      _meta:
+        com.example.hub/dataPolicy: optIn
+        com.example.hub/timeout: PT10S
+        com.example.hub/idempotencyKey: true
+        com.example.hub/riskTier: routine

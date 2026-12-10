@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../core/schema/hub/v1alpha1/skill.schema.json
+apiVersion: hub.example.com/v1alpha1
+kind: Skill
+metadata:
+  name: plain-language-plan
+  title: Plain-language plan
+spec:
+  version: "0.1.0"
+  path: plain-language-plan/
+  description: Turn a technical change plan into four plain lines (what changes, who it affects, what it costs, how to undo it) with the detail behind "Show me more first".
+  surfaces: [chat, web]
+  permissions:
+    mode: readOnly
+  rules:
+    - decisions-in-sbar
+    - docs-layered-for-the-reader

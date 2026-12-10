@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../core/schema/hub/v1alpha1/workflow.schema.json
+apiVersion: hub.example.com/v1alpha1
+kind: Workflow
+metadata:
+  name: answer-data-question
+  title: Answer a question about the company's data
+spec:
+  trigger:
+    type: chat
+  runAs: requester
+  budgets:
+    maxTurns: 12
+    maxCost:
+      currency: USD
+      amount: "0.10"
+  steps:
+    - name: answer
+      type: agent
+      role: data-analyst
+      instructions: Answer from the modelled data only, through the app connector, as the person who asked. Cite the model and filters used.
+      tools:
+        - app-connector.list_models
+        - app-connector.run_query
+      output:
+        name: answer
+        schema:
+          type: object
+          required: [text, models, query]
+          properties:
+            text: { type: string }
+            models: { type: array, items: { type: string } }
+            query: { type: string }

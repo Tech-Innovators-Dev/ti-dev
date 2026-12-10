@@ -2,7 +2,7 @@
 # whose `requires` conditions do not all hold, and a question whose key
 # analysis filled from its `detect` signal, unless the question sets
 # confirm = true: then the detected value pre-fills the answer and the
-# question is still asked. Checked by tools/validate.py questions.
+# question is still asked. Checked by tooling/validate.py questions.
 #
 # Fields: id, key (a manifest path with source = "ask" in
 # core/schema/manifest-rules.toml), prompt, why, rationale, and either

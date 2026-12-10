@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hub.example.com/schemas/v1alpha1/source.schema.json",
+  "title": "Source",
+  "description": "One connected system: its connection, the company's usage note and the refresh schedule.",
+  "type": "object",
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": { "$ref": "common.schema.json#/$defs/apiVersion" },
+    "kind": { "const": "Source" },
+    "metadata": { "$ref": "common.schema.json#/$defs/metadata" },
+    "spec": {
+      "type": "object",
+      "required": ["area", "type", "connection", "auth", "usageNote", "refresh"],
+      "additionalProperties": false,
+      "properties": {
+        "area": {
+          "description": "Onboarding baseline area; followUp for everything after the five required areas.",
+          "enum": ["identity", "chat", "deployedEnvironment", "codeRepositories", "taskManagement", "followUp"]
+        },
+        "type": {
+          "description": "Generic kind of system, such as cloudAccount, codeHost, taskTracker, directory, database or app.",
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]*$"
+        },
+        "connection": {
+          "type": "object",
+          "required": ["provider"],
+          "additionalProperties": false,
+          "properties": {
+            "provider": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+            "endpoint": { "type": "string", "format": "uri" },
+            "account": { "type": "string" },
+            "scopes": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+            "secretRef": { "$ref": "common.schema.json#/$defs/secretRef" },
+            "mcpServer": { "type": "string", "format": "uri" }
+          }
+        },
+        "auth": {
+          "description": "perUser uses the person's own grant; service uses the service identity (decision D20).",
+          "type": "object",
+          "required": ["mode"],
+          "additionalProperties": false,
+          "properties": { "mode": { "enum": ["perUser", "service"] } }
+        },
+        "usageNote": { "description": "How the company uses this source, in its own words. Every agent that uses the source gets it.", "type": "string", "minLength": 1 },
+        "refresh": {
+          "type": "object",
+          "required": ["schedule", "timeZone"],
+          "additionalProperties": false,
+          "properties": {
+            "schedule": { "$ref": "common.schema.json#/$defs/cron" },
+            "timeZone": { "$ref": "common.schema.json#/$defs/timeZone" },
+            "onChange": { "enum": ["webhook", "none"], "default": "none" },
+            "conflicts": { "enum": ["raiseToAdmin"], "default": "raiseToAdmin" }
+          }
+        }
+      }
+    },
+    "status": {
+      "description": "Written by the Hub on each refresh.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lastRefreshed": { "$ref": "common.schema.json#/$defs/timestamp" },
+        "terraform": { "enum": ["imported", "drafted", "none"] },
+        "summaryRef": { "type": "string" }
+      }
+    }
+  }
+}
