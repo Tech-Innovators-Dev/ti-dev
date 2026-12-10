@@ -1,0 +1,13 @@
+{
+  "type": "https://hub.example.com/errors/tool-timeout",
+  "title": "The tool did not answer in time",
+  "status": 504,
+  "detail": "search_tickets timed out after 10 seconds.",
+  "instance": "/workspaces/acme-dev/runs/01939f6a-1a00-7c00-8b00-000000000001",
+  "code": "TOOL_TIMEOUT",
+  "retryable": true,
+  "errorId": "01939f6a-3c5d-7e20-8b3f-5a6b7c8d9e0f",
+  "step": "find-duplicates",
+  "tool": "ticket-tracker.search_tickets",
+  "userMessage": "The ticket system is slow right now. I'll try again."
+}

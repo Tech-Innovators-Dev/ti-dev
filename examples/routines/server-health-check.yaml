@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../core/schema/hub/v1alpha1/routine.schema.json
+# Default server monitoring routine: a tool step, no model call unless a check fails.
+apiVersion: hub.example.com/v1alpha1
+kind: Routine
+metadata:
+  name: server-health-check
+  title: Server health check
+spec:
+  schedule: "*/5 * * * *"
+  timeZone: UTC
+  enabled: true
+  workflow: check-servers
+  runAs: service
+  modelOnFailureOnly: true
+  alert:
+    afterConsecutiveFailures: 2
+    to: group:ops

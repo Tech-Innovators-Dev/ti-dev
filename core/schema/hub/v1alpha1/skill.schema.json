@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hub.example.com/schemas/v1alpha1/skill.schema.json",
+  "title": "Skill",
+  "description": "An Agent Skill: a folder with a SKILL.md and optional scripts and references, loaded when a task matches its description. Signed, pinned and scanned like plugins.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "$ref": "common.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "const": "Skill"
+    },
+    "metadata": {
+      "$ref": "common.schema.json#/$defs/metadata"
+    },
+    "spec": {
+      "type": "object",
+      "required": [
+        "version",
+        "path",
+        "description",
+        "surfaces"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "path": {
+          "description": "Folder holding SKILL.md, relative to this file.",
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "surfaces": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "chat",
+              "coding",
+              "web"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "signature": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

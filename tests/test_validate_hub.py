@@ -1,5 +1,6 @@
 """Tests for tooling/validate_hub.py. Skipped when the dev dependencies are missing."""
 import copy
+import json
 import sys
 import tempfile
 import unittest
@@ -106,6 +107,39 @@ class HubTests(unittest.TestCase):
             self.assertHas(vh.check_file(p, self.registry, self.kinds), "unknown kind 'Gadget'")
             p.write_text(WORKFLOW.read_text(encoding="utf-8").split("\n", 1)[1], encoding="utf-8")
             self.assertHas(vh.check_file(p, self.registry, self.kinds), "first line must name its schema")
+
+    def test_phase3_examples_pass(self):
+        files = vh.resource_files(ROOT) + vh.message_files(ROOT)
+        self.assertGreaterEqual(len(files), 10)
+        for p in files:
+            check = vh.check_message(p, self.registry, ROOT / vh.SCHEMA_DIR) if p.suffix == ".json" \
+                else vh.check_file(p, self.registry, self.kinds)
+            self.assertEqual(check, [], p)
+
+    def test_bad_plugin_and_routine(self):
+        plugin = vh.load_yaml(ROOT / "examples/plugins/ticket-tracker.yaml")
+        d = copy.deepcopy(plugin); del d["spec"]["tools"][0]["_meta"]["com.example.hub/dataPolicy"]
+        self.assertHas(self.check_doc(d, "ticket-tracker.yaml", "plugin.schema.json"), "spec/tools/0/_meta")
+        d = copy.deepcopy(plugin); d["spec"]["server"] = {"mode": "vendorHosted"}
+        self.assertHas(self.check_doc(d, "ticket-tracker.yaml", "plugin.schema.json"), "'url' is a required property")
+        routine = vh.load_yaml(ROOT / "examples/routines/server-health-check.yaml")
+        d = copy.deepcopy(routine); del d["spec"]["workflow"]
+        self.assertHas(self.check_doc(d, "server-health-check.yaml", "routine.schema.json"), "spec")
+
+    def test_skill_needs_skill_md(self):
+        skill = vh.load_yaml(ROOT / "examples/skills/plain-language-plan.yaml")
+        self.assertHas(self.check_doc(skill, "plain-language-plan.yaml", "skill.schema.json"), "SKILL.md")
+
+    def test_bad_handoff(self):
+        msg = json.loads((ROOT / "examples/messages/handoff-event.json").read_text(encoding="utf-8"))
+        msg["data"]["task"] = "Line one.\nLine two."
+        msg["data"]["next"]["action"] = "improvise"
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "handoff-event-bad.json"
+            p.write_text(json.dumps(msg), encoding="utf-8")
+            errors = vh.check_message(p, self.registry, ROOT / vh.SCHEMA_DIR)
+        self.assertHas(errors, "data/task")
+        self.assertHas(errors, "data/next/action")
 
     def test_wrong_file_name(self):
         self.assertHas(self.check_doc(self.wf(), "other.yaml"), "file name must be expense-approval.yaml")

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hub.example.com/schemas/v1alpha1/tool.schema.json",
+  "title": "Tool definition",
+  "description": "An MCP tool definition (spec 2026-07-28). Hub-only fields ride in _meta under the com.example.hub/ prefix.",
+  "type": "object",
+  "required": [
+    "name",
+    "description",
+    "inputSchema",
+    "_meta"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "object"
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "object"
+        }
+      }
+    },
+    "annotations": {
+      "type": "object",
+      "properties": {
+        "readOnlyHint": {
+          "type": "boolean"
+        },
+        "destructiveHint": {
+          "type": "boolean"
+        },
+        "idempotentHint": {
+          "type": "boolean"
+        },
+        "openWorldHint": {
+          "type": "boolean"
+        }
+      }
+    },
+    "_meta": {
+      "type": "object",
+      "required": [
+        "com.example.hub/dataPolicy",
+        "com.example.hub/timeout"
+      ],
+      "properties": {
+        "com.example.hub/dataPolicy": {
+          "description": "none: nothing kept; optIn: kept when the workspace opts in; always: kept under the workspace data policy.",
+          "enum": [
+            "none",
+            "optIn",
+            "always"
+          ]
+        },
+        "com.example.hub/timeout": {
+          "$ref": "common.schema.json#/$defs/duration"
+        },
+        "com.example.hub/retryable": {
+          "description": "Error codes the adapter marks retryable.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "uniqueItems": true
+        },
+        "com.example.hub/idempotencyKey": {
+          "description": "True when a mutating tool accepts an idempotency key.",
+          "type": "boolean"
+        },
+        "com.example.hub/riskTier": {
+          "enum": [
+            "routine",
+            "standard",
+            "high"
+          ]
+        }
+      }
+    }
+  }
+}

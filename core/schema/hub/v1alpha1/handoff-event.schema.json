@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hub.example.com/schemas/v1alpha1/handoff-event.schema.json",
+  "title": "Handoff event",
+  "description": "A structured handoff between agents, carried as a CloudEvents 1.0.2 event. Agents talk only through this object.",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "datacontenttype",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "description": "UUIDv7.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^/workspaces/[a-z0-9-]+/runs/[0-9a-f-]{36}$"
+    },
+    "type": {
+      "const": "com.example.hub.handoff.v1"
+    },
+    "time": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "traceparent": {
+      "type": "string",
+      "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "fromRole",
+        "toRole",
+        "task",
+        "context",
+        "next"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fromRole": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "toRole": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "step": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "task": {
+          "description": "One factual sentence.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\n]+$"
+        },
+        "conclusion": {
+          "description": "One factual sentence.",
+          "type": "string",
+          "pattern": "^[^\\n]+$"
+        },
+        "context": {
+          "type": "object",
+          "required": [
+            "inputs"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "inputs": {
+              "description": "Orchestrator-selected structured results only, never raw dumps.",
+              "type": "object"
+            },
+            "untrusted": {
+              "description": "Keys of inputs that hold untrusted content.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "next": {
+          "type": "object",
+          "required": [
+            "action"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "enum": [
+                "delegate",
+                "complete",
+                "awaitApproval",
+                "escalate",
+                "retry"
+              ]
+            },
+            "target": {
+              "$ref": "common.schema.json#/$defs/name"
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

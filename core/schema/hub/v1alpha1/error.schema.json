@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hub.example.com/schemas/v1alpha1/error.schema.json",
+  "title": "Error",
+  "description": "RFC 9457 problem details. type, title, status, detail and instance are the standard's; the rest are Hub extensions. details is for admins and traces only.",
+  "type": "object",
+  "required": [
+    "type",
+    "title",
+    "status",
+    "code",
+    "retryable",
+    "errorId"
+  ],
+  "properties": {
+    "type": {
+      "type": "string",
+      "format": "uri"
+    },
+    "title": {
+      "type": "string"
+    },
+    "status": {
+      "type": "integer",
+      "minimum": 400,
+      "maximum": 599
+    },
+    "detail": {
+      "type": "string"
+    },
+    "instance": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$"
+    },
+    "retryable": {
+      "type": "boolean"
+    },
+    "errorId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "workflowId": {
+      "type": "string"
+    },
+    "step": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "role": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "tool": {
+      "type": "string"
+    },
+    "userMessage": {
+      "description": "Safe text for the person; no secrets, stack traces or raw payloads.",
+      "type": "string"
+    },
+    "details": {
+      "type": "object"
+    }
+  }
+}

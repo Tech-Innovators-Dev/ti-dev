@@ -3,7 +3,7 @@
 
 Usage (from the repo root):
   python3 tooling/validate_hub.py              # schemas, examples/ and catalog/
-  python3 tooling/validate_hub.py PATH [...]   # only these YAML files
+  python3 tooling/validate_hub.py PATH [...]   # only these files (.yaml resources, .json messages)
 
 Needs the pinned packages in tooling/requirements-dev.txt. The kit's own
 validator (tooling/validate.py) stays standard-library only.
@@ -55,7 +55,11 @@ def load_yaml(path):
 
 
 def load_schemas(schema_dir=SCHEMA_DIR):
-    """Return (registry, {kind: (schema, path)}, errors)."""
+    """Return (registry, {kind: (schema, path)}, errors).
+
+    Message shapes (handoff event, error) and the tool definition have no kind;
+    they are in the registry for references and for check_message.
+    """
     errors, kinds, resources = [], {}, []
     files = sorted(schema_dir.glob("*.schema.json"))
     if not files:
@@ -113,7 +117,29 @@ def check_workflow(doc):
     return errors
 
 
-SEMANTIC = {"Workflow": check_workflow}
+def check_skill(doc, path):
+    """The skill folder holds a SKILL.md whose front matter names the skill."""
+    folder = path.parent / doc["spec"]["path"]
+    skill_md = folder / "SKILL.md"
+    if not skill_md.is_file():
+        return [f"spec.path: {skill_md} not found"]
+    text = skill_md.read_text(encoding="utf-8")
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if not m:
+        return [f"{skill_md}: needs a front matter block"]
+    try:
+        front = yaml.load(m.group(1), Loader=Yaml12Loader) or {}
+    except yaml.YAMLError as exc:
+        return [f"{skill_md}: front matter is not valid YAML: {exc}"]
+    errors = []
+    if front.get("name") != doc["metadata"]["name"]:
+        errors.append(f"{skill_md}: front matter name must be {doc['metadata']['name']!r}")
+    if not isinstance(front.get("description"), str) or not front["description"].strip():
+        errors.append(f"{skill_md}: front matter needs a description")
+    return errors
+
+
+SEMANTIC = {"Workflow": lambda doc, path: check_workflow(doc), "Skill": check_skill}
 
 
 def check_file(path, registry, kinds, root=Path(".")):
@@ -142,11 +168,35 @@ def check_file(path, registry, kinds, root=Path(".")):
         where = "/".join(str(p) for p in err.absolute_path) or "(root)"
         errors.append(f"{label}: {where}: {err.message}")
     if not errors and kind in SEMANTIC:
-        errors += [f"{label}: {e}" for e in SEMANTIC[kind](doc)]
+        errors += [f"{label}: {e}" for e in SEMANTIC[kind](doc, path)]
     name = doc.get("metadata", {}).get("name") if isinstance(doc.get("metadata"), dict) else None
     if path.name != "entry.yaml" and name and path.stem != name and path.stem != kebab(kind):
         errors.append(f"{label}: file name must be {name}.yaml or {kebab(kind)}.yaml")
     return errors
+
+
+def check_message(path, registry, schema_dir=SCHEMA_DIR):
+    """A message example is JSON named after its schema: error.json, handoff-event-retry.json."""
+    label = str(path)
+    stems = sorted((f.name[: -len(".schema.json")] for f in schema_dir.glob("*.schema.json")), key=len, reverse=True)
+    stem = next((s for s in stems if path.stem == s or path.stem.startswith(s + "-")), None)
+    if stem is None:
+        return [f"{label}: name it after its schema, such as error.json"]
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"{label}: not valid JSON: {exc}"]
+    schema = json.loads((schema_dir / f"{stem}.schema.json").read_text(encoding="utf-8"))
+    validator = Draft202012Validator(schema, registry=registry, format_checker=FormatChecker())
+    return [
+        f"{label}: {'/'.join(str(p) for p in e.absolute_path) or '(root)'}: {e.message}"
+        for e in sorted(validator.iter_errors(doc), key=lambda e: list(e.absolute_path))
+    ]
+
+
+def message_files(root=Path(".")):
+    base = root / "examples" / "messages"
+    return sorted(base.glob("*.json")) if base.is_dir() else []
 
 
 def resource_files(root=Path(".")):
@@ -163,18 +213,19 @@ def main(argv):
     if registry is None:
         print("FAIL hub schemas:\n  " + "\n  ".join(errors))
         return 1
-    paths = [Path(a) for a in argv] if argv else resource_files()
+    paths = [Path(a) for a in argv] if argv else resource_files() + message_files()
     for p in paths:
         if not p.is_file():
             print(f"validate_hub: no such file: {p}", file=sys.stderr)
             return 2
-        errors += check_file(p, registry, kinds)
+        errors += check_message(p, registry) if p.suffix == ".json" else check_file(p, registry, kinds)
     if errors:
         print("FAIL hub resources:")
         for e in errors:
             print(f"  {e}")
         return 1
-    print(f"ok   hub: {len(kinds)} schemas, {len(paths)} resources validate")
+    nschemas = len(list(SCHEMA_DIR.glob("*.schema.json")))
+    print(f"ok   hub: {nschemas} schemas ({len(kinds)} kinds), {len(paths)} examples validate")
     return 0
 
 

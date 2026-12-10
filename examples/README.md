@@ -6,3 +6,10 @@ Generic AI Hub resources, one or more per kind, each valid against its schema in
 |---|---|
 | `workflows/` | Workflow |
 | `sources/` | Source |
+| `plugins/` | Plugin, with its tools |
+| `packages/` | Package |
+| `approval-policies/` | ApprovalPolicy |
+| `routines/` | Routine |
+| `rule-sets/` | RuleSet |
+| `skills/` | Skill, with its `SKILL.md` folder |
+| `messages/` | Handoff event and error, as JSON named after their schema |

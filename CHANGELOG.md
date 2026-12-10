@@ -4,6 +4,10 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
 
+### AI Hub contracts: the rest of Level 4
+- Added schemas for the remaining resource kinds (tool servers, packages, approval policies, routines, rule sets and skills), the tool definition with Hub `_meta` fields, the handoff object as a CloudEvents event, and the RFC 9457 error object. Each has a generic example; message examples live in `examples/messages/`.
+- `tooling/validate_hub.py` also checks message examples against their schema and that a Skill's folder holds a skill file whose front matter names it. The trace attribute list is in `docs/architecture/hub/conventions.md`.
+
 ### AI Hub contracts: Workflow and Source
 - Added JSON Schema 2020-12 files in [core/schema/hub/v1alpha1/](core/schema/hub/README.md): shared definitions, Workflow (trigger, budgets, `runAs`, steps of type agent, tool, branch, parallel and humanApproval) and Source (connection, `auth.mode`, usage note, refresh).
 - Added generic examples in `examples/` and `tooling/validate_hub.py`, which validates schemas and resources, checks step names and jump targets, and reads YAML with 1.2 booleans. `tooling/check.sh` runs it. It needs `jsonschema` and `PyYAML`, pinned in `tooling/requirements-dev.txt`; the kit's own validator stays standard-library only.

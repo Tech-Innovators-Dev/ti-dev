@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hub.example.com/schemas/v1alpha1/routine.schema.json",
+  "title": "Routine",
+  "description": "A scheduled run. Each run wakes the Project Manager under the same rules as chat. A routine runs as tool steps and calls a model only when a check fails.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "$ref": "common.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "const": "Routine"
+    },
+    "metadata": {
+      "$ref": "common.schema.json#/$defs/metadata"
+    },
+    "spec": {
+      "type": "object",
+      "required": [
+        "schedule",
+        "timeZone",
+        "runAs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schedule": {
+          "$ref": "common.schema.json#/$defs/cron"
+        },
+        "timeZone": {
+          "$ref": "common.schema.json#/$defs/timeZone"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "workflow": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "instructions": {
+          "type": "string"
+        },
+        "runAs": {
+          "$ref": "common.schema.json#/$defs/runAs"
+        },
+        "budgets": {
+          "$ref": "common.schema.json#/$defs/budgets"
+        },
+        "modelOnFailureOnly": {
+          "type": "boolean"
+        },
+        "freshSession": {
+          "type": "boolean"
+        },
+        "alert": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "afterConsecutiveFailures": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "to": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "workflow"
+          ]
+        },
+        {
+          "required": [
+            "instructions"
+          ]
+        }
+      ]
+    }
+  }
+}

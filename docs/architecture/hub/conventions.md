@@ -25,3 +25,18 @@ Every file, message and interface follows a published standard, so people, the A
 | Commits | Conventional Commits 1.0.0 for every commit the Hub writes |
 
 Examples use `hub.example.com` as the API group and `com.example.hub` as the reverse-DNS prefix until the product has its own domain.
+
+## Tool-call trace record
+
+Every tool call is an OpenTelemetry span with `gen_ai.operation.name` set to `execute_tool` and the standard `gen_ai` attributes for the tool and model. Hub fields sit under the `com.example.hub.` attribute namespace:
+
+| Attribute | Holds |
+|---|---|
+| `com.example.hub.workspace` | Workspace name |
+| `com.example.hub.workflow_id`, `com.example.hub.step` | Run and step |
+| `com.example.hub.role` | Stable role ID |
+| `com.example.hub.data_decision` | The data policy applied: none, optIn or always |
+| `com.example.hub.approval_decision` | Not needed, approved, rejected or waiting |
+| `com.example.hub.error_code` | The error code, when the call failed |
+
+Tool arguments and results are recorded only where the workspace data policy allows. Spans never carry prompt content or personal data.
