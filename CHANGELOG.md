@@ -35,6 +35,9 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 - The validator requires `schema` to be the integer 1, reports malformed `requires` values and rationale paths as errors, and turns any other unexpected malformed input into exit status 2 instead of a traceback.
 - BOOTSTRAP.md step 3 takes its questions only from the question bank. Rationale 17's setup flow defers to the bank, shows shipped defaults and detected values on the proposal screen, and lists the setup topics that have no manifest key yet.
 
+### Routines
+- Added `routines/weekly-agent-health-check/`: the weekly agent health check prompt, verbatim, plus its recommended schedule, model, access and install notes. Documentation only; no schedule is installed. `routines/` sits outside the neutral layers, so the banned-term scan does not cover it.
+
 ## 0.1.4 (2026-10-23)
 
 ### Merged-branch deletion and learning from outcomes

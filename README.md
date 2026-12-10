@@ -26,6 +26,7 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 | `tests/` | Unit tests for the validator and a filled manifest fixture. |
 | `scripts/` | `check.sh` checks the docs; `build-bundle.sh` builds the single-file bundle. |
 | `dist/` | `ti-workspace-kit.md`, everything in one file for agents that take a single document. |
+| `routines/` | Reusable scheduled routines, one folder each with its prompt and recommended schedule. Platform-specific and outside the neutral kit; first entry: [weekly agent health check](routines/weekly-agent-health-check/README.md). |
 | [HANDOFF.md](HANDOFF.md) | The builder brief for turning the guidelines into an installable kit. |
 | [BOOTSTRAP.md](BOOTSTRAP.md) | The copy-paste setup prompt. |
 

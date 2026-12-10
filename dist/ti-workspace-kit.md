@@ -63,6 +63,7 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 | `tests/` | Unit tests for the validator and a filled manifest fixture. |
 | `scripts/` | `check.sh` checks the docs; `build-bundle.sh` builds the single-file bundle. |
 | `dist/` | `ti-workspace-kit.md`, everything in one file for agents that take a single document. |
+| `routines/` | Reusable scheduled routines, one folder each with its prompt and recommended schedule. Platform-specific and outside the neutral kit; first entry: [weekly agent health check](../routines/weekly-agent-health-check/README.md). |
 | [HANDOFF.md](#kit-handoff) | The builder brief for turning the guidelines into an installable kit. |
 | [BOOTSTRAP.md](#kit-bootstrap) | The copy-paste setup prompt. |
 
@@ -1716,6 +1717,9 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 - `tools/validate.py questions` checks the bank: fields, unique ids, that each key exists and is asked, option types, closed value sets and counts, no free answers for closed value sets, recommendations, `requires` syntax, paths, value types and closed sets, order, and that a question's conditions include its key's, `confirm` only with `detect`, rationale paths, and that every ask key is asked once or listed in `not_asked`. `scripts/check.sh` runs it.
 - The validator requires `schema` to be the integer 1, reports malformed `requires` values and rationale paths as errors, and turns any other unexpected malformed input into exit status 2 instead of a traceback.
 - BOOTSTRAP.md step 3 takes its questions only from the question bank. Rationale 17's setup flow defers to the bank, shows shipped defaults and detected values on the proposal screen, and lists the setup topics that have no manifest key yet.
+
+### Routines
+- Added `routines/weekly-agent-health-check/`: the weekly agent health check prompt, verbatim, plus its recommended schedule, model, access and install notes. Documentation only; no schedule is installed. `routines/` sits outside the neutral layers, so the banned-term scan does not cover it.
 
 ## 0.1.4 (2026-10-23)
 
