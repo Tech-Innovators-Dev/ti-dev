@@ -1689,6 +1689,11 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
 
+### Catalog: Dev Environments package
+- Added `catalog/packages/dev-environments/`: the package resource, its neutral core (what it sets up, the ten onboarding steps, dev agent roles by tier, the review pipeline and stamps, default rules), the default setup workflow, the dev baseline rule set, and generic and platform adapters for the coding connector.
+- The plain-language plan skill moved from `examples/` into `catalog/skills/`. Catalog folders may hold further Hub resources (workflows, rule sets) beside `entry.yaml`; all of them validate.
+- `tooling/check.sh` allows a YAML line that holds only a Hub resource's own field name for its tool servers, which is product vocabulary.
+
 ### Catalog: entries are AI Hub resources
 - Catalog entries are now `entry.yaml` in the Hub envelope (a routine, skill, package or tool server) and validate against `core/schema/hub/`. The weekly health check moved from `entry.toml`, gained a `rules` list and the Hub tiers small, mid and large. `tooling/validate.py catalog` is gone; `tooling/validate_hub.py` checks entries, rule ids, rationale, core files and the generic adapter. See [ADR-0002](../docs/architecture/adr-0002-catalog-entries-are-hub-resources.md).
 - Added top-level `adapters/` with a template and the first platform's conventions: tier-to-model map, the latest-model rule, dev agent roles and native mechanisms. The health check's platform adapter keeps only what is specific to it.

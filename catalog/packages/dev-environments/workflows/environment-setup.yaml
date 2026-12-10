@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../../../core/schema/hub/v1alpha1/workflow.schema.json
+# The package's default workflow, steps 1 to 7 of package.md.
+apiVersion: hub.example.com/v1alpha1
+kind: Workflow
+metadata:
+  name: environment-setup
+  title: Set up a professional dev environment
+spec:
+  trigger:
+    type: chat
+  runAs: requester
+  budgets:
+    maxTurns: 200
+    maxCost:
+      currency: USD
+      amount: "5.00"
+    maxDuration: P14D
+    maxWrites: 20
+    maxTargets: 5
+  steps:
+    - name: interview
+      type: agent
+      role: project-manager
+      instructions: Ask the admin about the team, languages, cloud, existing repos and databases. Ask only what discovery cannot find.
+      output:
+        name: intake
+        schema:
+          type: object
+          required: [team, stack, cloud, codeHost]
+          properties:
+            team: { type: object }
+            stack: { type: array, items: { type: string } }
+            cloud: { type: string }
+            codeHost: { type: string }
+      next: discover
+    - name: discover
+      type: agent
+      role: explorer
+      runAs: service
+      instructions: Read what already exists, read-only, in an isolated sandbox, and write an inventory and a gap report against the dev-baseline rule set.
+      tools:
+        - code-host.list_repos
+        - code-host.read_settings
+        - cloud-account.describe
+        - secrets-manager.list_references
+      output:
+        name: gapReport
+        schema:
+          type: object
+          required: [gaps, liveSecrets]
+          properties:
+            gaps: { type: array }
+            liveSecrets: { type: integer, minimum: 0 }
+      next: secrets-gate
+    - name: secrets-gate
+      type: branch
+      cases:
+        - when: gapReport.liveSecrets > 0
+          next: rotate-secrets
+      default: plan
+    - name: rotate-secrets
+      type: humanApproval
+      approver: group:workspace-admins
+      riskTier: high
+      timeout: PT24H
+      next: plan
+    - name: plan
+      type: agent
+      role: chief-dev
+      instructions: Draft every fix as code and group the fixes into one company-wide plan and one plan per project. Lead each plan with four plain lines.
+      output:
+        name: plans
+        schema:
+          type: object
+          required: [plans]
+          properties:
+            plans: { type: array, minItems: 1 }
+      next: approve
+    - name: approve
+      type: humanApproval
+      approver: group:workspace-admins
+      riskTier: standard
+      reminder: PT24H
+      timeout: P7D
+      onReject: plan
+      next: apply
+    - name: apply
+      type: tool
+      tool: code-host.merge_in_order
+      next: verify
+    - name: verify
+      type: parallel
+      join: all
+      onBranchError: continue
+      branches:
+        - name: read-back
+          type: tool
+          tool: code-host.read_settings
+        - name: smoke-test
+          type: tool
+          tool: ci.run_smoke_test
+      next: summarize
+    - name: summarize
+      type: agent
+      role: project-manager
+      instructions: Post a summary with links, open warnings and who owns what, and open a pull request adding the engineering handbook.

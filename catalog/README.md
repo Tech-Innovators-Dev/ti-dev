@@ -44,3 +44,5 @@ Owner-specific values such as a schedule's time zone are defaults; the installer
 | [server-monitoring](routines/server-monitoring/routine.md) | Routine | Health checks every 5 minutes, alert after two failures |
 | [ai-context-refresh](routines/ai-context-refresh/routine.md) | Routine | Keeps agent briefing files and skills in step with the code |
 | [transcript-review](routines/transcript-review/routine.md) | Routine | Nightly redaction and retention, weekly pattern summary |
+| [plain-language-plan](skills/plain-language-plan/entry.yaml) | Skill | Four plain lines before any approval: what changes, who it affects, cost, undo |
+| [dev-environments](packages/dev-environments/package.md) | Package | The Hub's first package: repos, dev environments, CI and cloud as code, with plans and approvals |

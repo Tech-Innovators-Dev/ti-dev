@@ -37,7 +37,11 @@ swappiness
 jira
 monday
 EOF
-if grep -rniEI --exclude-dir=__pycache__ --exclude-dir=adapters --exclude-dir=hub --exclude=test_validate_hub.py -f "$tmpdir/banned" $targets > "$tmpdir/hits" 2>/dev/null; then
+# A Hub resource's own field names (such as a package's "plugins:" key) are
+# product vocabulary, not a platform name, so a line holding only that key is allowed.
+grep -rniEI --exclude-dir=__pycache__ --exclude-dir=adapters --exclude-dir=hub --exclude=test_validate_hub.py -f "$tmpdir/banned" $targets 2>/dev/null \
+  | grep -vE '\.yaml:[0-9]+:[[:space:]]*plugins:[[:space:]]*$' > "$tmpdir/hits"
+if [ -s "$tmpdir/hits" ]; then
   echo "FAIL banned terms:"
   sed 's/^/  /' "$tmpdir/hits" | cut -c1-160
   fail=1

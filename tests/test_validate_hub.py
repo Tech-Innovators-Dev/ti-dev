@@ -127,7 +127,7 @@ class HubTests(unittest.TestCase):
         self.assertHas(self.check_doc(d, "server-health-check.yaml", "routine.schema.json"), "spec")
 
     def test_skill_needs_skill_md(self):
-        skill = vh.load_yaml(ROOT / "examples/skills/plain-language-plan.yaml")
+        skill = vh.load_yaml(ROOT / "catalog/skills/plain-language-plan/entry.yaml")
         self.assertHas(self.check_doc(skill, "plain-language-plan.yaml", "skill.schema.json"), "SKILL.md")
 
     def test_bad_handoff(self):

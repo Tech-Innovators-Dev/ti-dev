@@ -169,7 +169,7 @@ def check_file(path, registry, kinds, root=Path(".")):
         errors.append(f"{label}: {where}: {err.message}")
     if not errors and kind in SEMANTIC:
         errors += [f"{label}: {e}" for e in SEMANTIC[kind](doc, path)]
-    if "catalog" in path.parts and not errors:
+    if "catalog" in path.parts and path.name == "entry.yaml" and not errors:
         errors += check_catalog_entry(path, doc, root)
     name = doc.get("metadata", {}).get("name") if isinstance(doc.get("metadata"), dict) else None
     if path.name != "entry.yaml" and name and path.stem != name and path.stem != kebab(kind):
@@ -210,8 +210,6 @@ def check_catalog_entry(path, doc, root=Path(".")):
     errors = []
     folder = path.parent
     want = CATALOG_FOLDERS.get(folder.parent.name)
-    if path.name != "entry.yaml":
-        return [f"{path}: catalog resources are named entry.yaml"]
     if want is None:
         return [f"{folder}: parent folder must be one of {sorted(CATALOG_FOLDERS)}"]
     if doc.get("kind") != want:
@@ -267,7 +265,7 @@ def resource_files(root=Path(".")):
         if base.is_dir():
             files += [
                 p for p in sorted(base.rglob("*.yaml"))
-                if "adapters" not in p.parts and (d.name != "catalog" or p.name == "entry.yaml")
+                if "adapters" not in p.parts
             ]
     return files
 
