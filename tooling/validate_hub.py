@@ -169,6 +169,8 @@ def check_file(path, registry, kinds, root=Path(".")):
         errors.append(f"{label}: {where}: {err.message}")
     if not errors and kind in SEMANTIC:
         errors += [f"{label}: {e}" for e in SEMANTIC[kind](doc, path)]
+    if "catalog" in path.parts and not errors:
+        errors += check_catalog_entry(path, doc, root)
     name = doc.get("metadata", {}).get("name") if isinstance(doc.get("metadata"), dict) else None
     if path.name != "entry.yaml" and name and path.stem != name and path.stem != kebab(kind):
         errors.append(f"{label}: file name must be {name}.yaml or {kebab(kind)}.yaml")
@@ -199,12 +201,74 @@ def message_files(root=Path(".")):
     return sorted(base.glob("*.json")) if base.is_dir() else []
 
 
+CATALOG_FOLDERS = {"routines": "Routine", "skills": "Skill", "packages": "Package", "tools": "Plugin"}
+REGISTRY_PATH = Path("core/rules/registry.toml")
+
+
+def check_catalog_entry(path, doc, root=Path(".")):
+    """Catalog rules on top of the schema: layout, rule ids, rationale, core file, adapters."""
+    errors = []
+    folder = path.parent
+    want = CATALOG_FOLDERS.get(folder.parent.name)
+    if path.name != "entry.yaml":
+        return [f"{path}: catalog resources are named entry.yaml"]
+    if want is None:
+        return [f"{folder}: parent folder must be one of {sorted(CATALOG_FOLDERS)}"]
+    if doc.get("kind") != want:
+        errors.append(f"{path}: kind must be {want} in {folder.parent.name}/")
+    name = doc.get("metadata", {}).get("name")
+    if name != folder.name:
+        errors.append(f"{path}: metadata.name {name!r} must match folder {folder.name!r}")
+    spec = doc.get("spec", {})
+    try:
+        import tomllib
+        registry = tomllib.loads((root / REGISTRY_PATH).read_text(encoding="utf-8"))
+        rule_ids = {r.get("id") for r in registry.get("rule", [])}
+    except (OSError, ValueError) as exc:
+        return errors + [f"{REGISTRY_PATH}: unreadable ({exc})"]
+    for rid in spec.get("rules", []):
+        if rid not in rule_ids:
+            errors.append(f"{path}: rule {rid!r} is not in {REGISTRY_PATH}")
+    for r in spec.get("rationale", []):
+        if not (root / r).is_file():
+            errors.append(f"{path}: rationale {r!r} not found")
+    for key in ("instructionsRef",):
+        if key in spec and not (folder / spec[key]).is_file():
+            errors.append(f"{path}: {key} {spec[key]!r} not found")
+    adapters = folder / "adapters"
+    if not (adapters / "generic.md").is_file():
+        errors.append(f"{folder}: adapters/generic.md is required (the template for platforms without an adapter)")
+    elif adapters.is_dir():
+        for a in sorted(adapters.iterdir()):
+            if a.suffix != ".md" or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", a.stem):
+                errors.append(f"{folder}: adapter {a.name!r} must be <platform>.md in kebab-case")
+    return errors
+
+
+def catalog_layout_errors(root=Path(".")):
+    base = root / "catalog"
+    errors = []
+    if not base.is_dir():
+        return errors
+    for kind_dir in sorted(p for p in base.iterdir() if p.is_dir()):
+        if kind_dir.name not in CATALOG_FOLDERS:
+            errors.append(f"{kind_dir}: unknown catalog folder (expected {sorted(CATALOG_FOLDERS)})")
+            continue
+        for entry_dir in sorted(p for p in kind_dir.iterdir() if p.is_dir()):
+            if not (entry_dir / "entry.yaml").is_file():
+                errors.append(f"{entry_dir}: missing entry.yaml")
+    return errors
+
+
 def resource_files(root=Path(".")):
     files = []
     for d in SCAN_DIRS:
         base = root / d
         if base.is_dir():
-            files += [p for p in sorted(base.rglob("*.yaml")) if "adapters" not in p.parts]
+            files += [
+                p for p in sorted(base.rglob("*.yaml"))
+                if "adapters" not in p.parts and (d.name != "catalog" or p.name == "entry.yaml")
+            ]
     return files
 
 
@@ -213,6 +277,8 @@ def main(argv):
     if registry is None:
         print("FAIL hub schemas:\n  " + "\n  ".join(errors))
         return 1
+    if not argv:
+        errors += catalog_layout_errors()
     paths = [Path(a) for a in argv] if argv else resource_files() + message_files()
     for p in paths:
         if not p.is_file():
@@ -225,7 +291,7 @@ def main(argv):
             print(f"  {e}")
         return 1
     nschemas = len(list(SCHEMA_DIR.glob("*.schema.json")))
-    print(f"ok   hub: {nschemas} schemas ({len(kinds)} kinds), {len(paths)} examples validate")
+    print(f"ok   hub: {nschemas} schemas ({len(kinds)} kinds), {len(paths)} files validate (examples and catalog)")
     return 0
 
 

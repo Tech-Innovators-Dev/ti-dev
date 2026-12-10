@@ -69,6 +69,36 @@
               "type": "string"
             }
           }
+        },
+        "version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "permissions": {
+          "$ref": "common.schema.json#/$defs/permissions"
+        },
+        "connectors": {
+          "$ref": "common.schema.json#/$defs/connectors"
+        },
+        "tiers": {
+          "$ref": "common.schema.json#/$defs/tiers"
+        },
+        "rules": {
+          "$ref": "common.schema.json#/$defs/ruleIds"
+        },
+        "rationale": {
+          "$ref": "common.schema.json#/$defs/repoPaths"
+        },
+        "instructionsRef": {
+          "description": "File holding the routine's instructions, relative to this file.",
+          "type": "string",
+          "minLength": 1
+        },
+        "installedBy": {
+          "description": "Who turns the schedule on. owner: nothing installs itself.",
+          "enum": [
+            "owner",
+            "hub"
+          ]
         }
       },
       "oneOf": [
@@ -80,6 +110,11 @@
         {
           "required": [
             "instructions"
+          ]
+        },
+        {
+          "required": [
+            "instructionsRef"
           ]
         }
       ]

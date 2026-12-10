@@ -141,6 +141,32 @@ class HubTests(unittest.TestCase):
         self.assertHas(errors, "data/task")
         self.assertHas(errors, "data/next/action")
 
+    def test_catalog_entry_rules(self):
+        import shutil
+        src = ROOT / "catalog/routines/weekly-health-check"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for rel in ("core", "docs"):
+                shutil.copytree(ROOT / rel, root / rel)
+            entry = root / "catalog/routines/weekly-health-check"
+            shutil.copytree(src, entry)
+            path = entry / "entry.yaml"
+            self.assertEqual(vh.check_catalog_entry(path, vh.load_yaml(path), root), [])
+            doc = vh.load_yaml(path)
+            doc["spec"]["rules"].append("no-such-rule")
+            doc["spec"]["rationale"].append("docs/rationale/99-missing.md")
+            doc["metadata"]["name"] = "other-name"
+            errors = vh.check_catalog_entry(path, doc, root)
+            self.assertHas(errors, "'no-such-rule' is not in")
+            self.assertHas(errors, "99-missing.md")
+            self.assertHas(errors, "must match folder")
+            (entry / "adapters/generic.md").unlink()
+            self.assertHas(vh.check_catalog_entry(path, vh.load_yaml(path), root), "adapters/generic.md is required")
+            moved = root / "catalog/widgets/weekly-health-check"
+            shutil.copytree(entry, moved)
+            self.assertHas(vh.check_catalog_entry(moved / "entry.yaml", doc, root), "parent folder must be one of")
+            self.assertHas(vh.catalog_layout_errors(root), "unknown catalog folder")
+
     def test_wrong_file_name(self):
         self.assertHas(self.check_doc(self.wf(), "other.yaml"), "file name must be expense-approval.yaml")
 

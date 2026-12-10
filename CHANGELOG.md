@@ -4,6 +4,12 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
 
+### Catalog: entries are AI Hub resources
+- Catalog entries are now `entry.yaml` in the Hub envelope (a routine, skill, package or tool server) and validate against `core/schema/hub/`. The weekly health check moved from `entry.toml`, gained a `rules` list and the Hub tiers small, mid and large. `tooling/validate.py catalog` is gone; `tooling/validate_hub.py` checks entries, rule ids, rationale, core files and the generic adapter. See [ADR-0002](docs/architecture/adr-0002-catalog-entries-are-hub-resources.md).
+- Added top-level `adapters/` with a template and the first platform's conventions: tier-to-model map, the latest-model rule, dev agent roles and native mechanisms. The health check's platform adapter keeps only what is specific to it.
+- New routines: server monitoring, AI context refresh and transcript review, each with a neutral core, a generic adapter and a platform adapter.
+- The registry gains three rules, `docs-layered-for-the-reader`, `decisions-in-sbar` and `confirm-before-saving-memory`, owned by rationale 04 and 13.
+
 ### AI Hub contracts: the rest of Level 4
 - Added schemas for the remaining resource kinds (tool servers, packages, approval policies, routines, rule sets and skills), the tool definition with Hub `_meta` fields, the handoff object as a CloudEvents event, and the RFC 9457 error object. Each has a generic example; message examples live in `examples/messages/`.
 - `tooling/validate_hub.py` also checks message examples against their schema and that a Skill's folder holds a skill file whose front matter names it. The trace attribute list is in `docs/architecture/hub/conventions.md`.

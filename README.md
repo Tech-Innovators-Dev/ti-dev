@@ -21,13 +21,14 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 |---|---|
 | `docs/rationale/` | One file per area (01–19). Start at [docs/rationale/00-overview.md](docs/rationale/00-overview.md); the build plan is [docs/rationale/17-adoption-map.md](docs/rationale/17-adoption-map.md). |
 | `core/` | `schema/hub/` (the AI Hub's JSON Schemas, see [core/schema/hub/README.md](core/schema/hub/README.md)), `schema/manifest-rules.toml` (source, type, default and choices for every manifest key) and `rules/registry.toml` (the canonical core rules). |
-| `tooling/` | `validate.py` checks the manifest template, a filled manifest, the rules registry, the question bank and the catalog. Python 3.11+, standard library only. `validate_hub.py` checks Hub resources and needs `requirements-dev.txt`. `check.sh` checks the docs; `build-bundle.sh` builds the single-file bundle. |
+| `tooling/` | `validate.py` checks the manifest template, a filled manifest, the rules registry and the question bank. Python 3.11+, standard library only. `validate_hub.py` checks Hub resources and needs `requirements-dev.txt`. `check.sh` checks the docs; `build-bundle.sh` builds the single-file bundle. |
 | `examples/` | Generic AI Hub resources that validate against `core/schema/hub/`. See [examples/README.md](examples/README.md). |
 | `tests/` | Unit tests for the validator and a filled manifest fixture. |
 | `dist/` | `ti-workspace-kit.md`, everything in one file for agents that take a single document. |
-| `catalog/` | Reusable routines, skills, prompts and tools as documentation, one folder per entry with an `entry.toml`, a platform-neutral core and per-platform adapters. See [catalog/README.md](catalog/README.md); first entry: [weekly agent health check](catalog/routines/weekly-health-check/routine.md). |
+| `catalog/` | Reusable routines, skills, packages and tools, each an AI Hub resource (`entry.yaml`) with a platform-neutral core and per-platform adapters. See [catalog/README.md](catalog/README.md). |
+| `adapters/` | Conventions each platform shares across catalog entries: tier-to-model mapping and native mechanisms. See [adapters/README.md](adapters/README.md). |
 | `kit/` | The kit itself: [BOOTSTRAP.md](kit/BOOTSTRAP.md) (the copy-paste setup prompt), [HANDOFF.md](kit/HANDOFF.md) (the builder brief) and `templates/manifest.template.toml` (the commented per-project manifest with every key and default). |
-| `docs/architecture/` | Decision records for the repo ([adr-0001](docs/architecture/adr-0001-catalog-plus-kit.md)) and the AI Hub's C4 views and decisions D1 to D20 ([hub/](docs/architecture/hub/README.md)). |
+| `docs/architecture/` | Decision records for the repo ([adr-0001](docs/architecture/adr-0001-catalog-plus-kit.md), [adr-0002](docs/architecture/adr-0002-catalog-entries-are-hub-resources.md)) and the AI Hub's C4 views and decisions D1 to D20 ([hub/](docs/architecture/hub/README.md)). |
 
 ## Key defaults
 

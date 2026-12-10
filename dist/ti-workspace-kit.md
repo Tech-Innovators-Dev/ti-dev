@@ -58,13 +58,14 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 |---|---|
 | `docs/rationale/` | One file per area (01–19). Start at [docs/rationale/00-overview.md](#kit-docs-rationale-00-overview); the build plan is [docs/rationale/17-adoption-map.md](#kit-docs-rationale-17-adoption-map). |
 | `core/` | `schema/hub/` (the AI Hub's JSON Schemas, see [core/schema/hub/README.md](../core/schema/hub/README.md)), `schema/manifest-rules.toml` (source, type, default and choices for every manifest key) and `rules/registry.toml` (the canonical core rules). |
-| `tooling/` | `validate.py` checks the manifest template, a filled manifest, the rules registry, the question bank and the catalog. Python 3.11+, standard library only. `validate_hub.py` checks Hub resources and needs `requirements-dev.txt`. `check.sh` checks the docs; `build-bundle.sh` builds the single-file bundle. |
+| `tooling/` | `validate.py` checks the manifest template, a filled manifest, the rules registry and the question bank. Python 3.11+, standard library only. `validate_hub.py` checks Hub resources and needs `requirements-dev.txt`. `check.sh` checks the docs; `build-bundle.sh` builds the single-file bundle. |
 | `examples/` | Generic AI Hub resources that validate against `core/schema/hub/`. See [examples/README.md](../examples/README.md). |
 | `tests/` | Unit tests for the validator and a filled manifest fixture. |
 | `dist/` | `ti-workspace-kit.md`, everything in one file for agents that take a single document. |
-| `catalog/` | Reusable routines, skills, prompts and tools as documentation, one folder per entry with an `entry.toml`, a platform-neutral core and per-platform adapters. See [catalog/README.md](../catalog/README.md); first entry: [weekly agent health check](../catalog/routines/weekly-health-check/routine.md). |
+| `catalog/` | Reusable routines, skills, packages and tools, each an AI Hub resource (`entry.yaml`) with a platform-neutral core and per-platform adapters. See [catalog/README.md](../catalog/README.md). |
+| `adapters/` | Conventions each platform shares across catalog entries: tier-to-model mapping and native mechanisms. See [adapters/README.md](../adapters/README.md). |
 | `kit/` | The kit itself: [BOOTSTRAP.md](#kit-kit-bootstrap) (the copy-paste setup prompt), [HANDOFF.md](#kit-kit-handoff) (the builder brief) and `templates/manifest.template.toml` (the commented per-project manifest with every key and default). |
-| `docs/architecture/` | Decision records for the repo ([adr-0001](../docs/architecture/adr-0001-catalog-plus-kit.md)) and the AI Hub's C4 views and decisions D1 to D20 ([hub/](../docs/architecture/hub/README.md)). |
+| `docs/architecture/` | Decision records for the repo ([adr-0001](../docs/architecture/adr-0001-catalog-plus-kit.md), [adr-0002](../docs/architecture/adr-0002-catalog-entries-are-hub-resources.md)) and the AI Hub's C4 views and decisions D1 to D20 ([hub/](../docs/architecture/hub/README.md)). |
 
 ## Key defaults
 
@@ -596,6 +597,8 @@ Rules are standing policies agents follow without reminders. Some load into ever
 3. When a rule changes, move the old narrative verbatim to the dated history archive.
 4. Rules are policy. Lists of open items belong on the board.
 5. Scope path-specific rules so they match both from the outer workspace and from inside a nested repo.
+6. **Write for the reader** (rule `docs-layered-for-the-reader`). Technical docs follow the C4 levels, from system context down to code, and every doc uses progressive disclosure: the answer first, detail behind it.
+7. **Decisions in one shape** (rule `decisions-in-sbar`). A decision put to a person states situation, background, assessment and recommendation, names the recommended option first and says how to undo it.
 
 ## Architecture
 
@@ -1243,7 +1246,7 @@ Context is a budget, and this area owns it; other areas point here. Load as litt
 7. Keep cards small and uniform: purpose, location, remote, ownership, relation to sibling or legacy repos, entry files, key levers. Mark each as a living pointer, not an inventory.
 8. Pin each card to a source revision that must be an ancestor of the current tip. A missing pin fails; commits since the pin are reported as drift, not failed. Assert each card still mentions its key levers, so renames are caught.
 9. If answering a question needed a repo-wide search, update the card.
-10. **Memory hygiene.** Memory is a pointer index with a size cap, pruned when stale. Do not copy facts the repo already records. Notes share one shape: the rule, why, how to apply. Keep evidence out of memory. Secrets and real customer data never go into memory, handoffs or cards ([19](#kit-docs-rationale-19-security-trust-and-incidents)).
+10. **Memory hygiene.** Memory is a pointer index with a size cap, pruned when stale. Do not copy facts the repo already records. Notes share one shape: the rule, why, how to apply. Keep evidence out of memory. Secrets and real customer data never go into memory, handoffs or cards ([19](#kit-docs-rationale-19-security-trust-and-incidents)). Nothing is saved to memory without the person's confirmation, unless they asked for it to be remembered (rule `confirm-before-saving-memory`).
 11. When a lesson recurs, promote it into a procedure, rule, lint or guard, and delete the note.
 12. **Measure it.** Audit context cost regularly and before charter changes; the weekly optimization run reviews context bloat from session logs ([15](#kit-docs-rationale-15-scheduled-ops-and-governance)).
 
@@ -1685,6 +1688,12 @@ Agents act on their own and read untrusted content. This area protects secrets, 
 All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
+
+### Catalog: entries are AI Hub resources
+- Catalog entries are now `entry.yaml` in the Hub envelope (a routine, skill, package or tool server) and validate against `core/schema/hub/`. The weekly health check moved from `entry.toml`, gained a `rules` list and the Hub tiers small, mid and large. `tooling/validate.py catalog` is gone; `tooling/validate_hub.py` checks entries, rule ids, rationale, core files and the generic adapter. See [ADR-0002](../docs/architecture/adr-0002-catalog-entries-are-hub-resources.md).
+- Added top-level `adapters/` with a template and the first platform's conventions: tier-to-model map, the latest-model rule, dev agent roles and native mechanisms. The health check's platform adapter keeps only what is specific to it.
+- New routines: server monitoring, AI context refresh and transcript review, each with a neutral core, a generic adapter and a platform adapter.
+- The registry gains three rules, `docs-layered-for-the-reader`, `decisions-in-sbar` and `confirm-before-saving-memory`, owned by rationale 04 and 13.
 
 ### AI Hub contracts: the rest of Level 4
 - Added schemas for the remaining resource kinds (tool servers, packages, approval policies, routines, rule sets and skills), the tool definition with Hub `_meta` fields, the handoff object as a CloudEvents event, and the RFC 9457 error object. Each has a generic example; message examples live in `examples/messages/`.

@@ -57,6 +57,21 @@
         },
         "signature": {
           "type": "string"
+        },
+        "permissions": {
+          "$ref": "common.schema.json#/$defs/permissions"
+        },
+        "connectors": {
+          "$ref": "common.schema.json#/$defs/connectors"
+        },
+        "tiers": {
+          "$ref": "common.schema.json#/$defs/tiers"
+        },
+        "rules": {
+          "$ref": "common.schema.json#/$defs/ruleIds"
+        },
+        "rationale": {
+          "$ref": "common.schema.json#/$defs/repoPaths"
         }
       }
     }

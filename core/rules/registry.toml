@@ -158,3 +158,27 @@ text = "The fleet analyst and fleet designer belong to the scheduled-ops module,
 kind = "config"
 module = "scheduled_ops"
 rationale = "docs/rationale/02-roster-and-agents.md"
+
+[[rule]]
+id = "docs-layered-for-the-reader"
+title = "Docs are layered for the reader"
+text = "Technical documentation follows the C4 levels, from system context down to code. Every document uses progressive disclosure: lead with the answer, then the detail behind it, so a non-technical reader can stop after the first lines."
+kind = "docs"
+module = "core"
+rationale = "docs/rationale/04-rules.md"
+
+[[rule]]
+id = "decisions-in-sbar"
+title = "Decisions use SBAR"
+text = "A decision or question put to a person states situation, background, assessment and recommendation. It lists the options with the recommended one first and says how to undo the change."
+kind = "prompt"
+module = "core"
+rationale = "docs/rationale/04-rules.md"
+
+[[rule]]
+id = "confirm-before-saving-memory"
+title = "Confirm before saving memory"
+text = "Show the person what would be saved and where, and save it only after they confirm. The one exception is an explicit request to remember something. A declined save is not stored."
+kind = "prompt"
+module = "core"
+rationale = "docs/rationale/13-context-cards-and-memory.md"

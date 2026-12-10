@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Validate the manifest template, a filled manifest, the rules registry and the question bank.
 
+Catalog entries are AI Hub resources; tooling/validate_hub.py checks them.
+
 Usage (from the repo root):
   python3 tooling/validate.py template
   python3 tooling/validate.py manifest PATH
   python3 tooling/validate.py registry
   python3 tooling/validate.py questions
-  python3 tooling/validate.py catalog
 
 Exit status: 0 ok, 1 validation failed, 2 usage error or unreadable TOML.
 """
@@ -20,7 +21,6 @@ RULES_PATH = Path("core/schema/manifest-rules.toml")
 TEMPLATE_PATH = Path("kit/templates/manifest.template.toml")
 REGISTRY_PATH = Path("core/rules/registry.toml")
 QUESTIONS_PATH = Path("core/questions.toml")
-CATALOG_PATH = Path("catalog")
 
 TYPES = ("string", "integer", "float", "boolean", "list", "table")
 SOURCES = ("ask", "detect", "default")
@@ -445,98 +445,6 @@ def check_questions(bank, rules, repo_root):
     return errors
 
 
-CATALOG_KINDS = {"routines": "routine", "skills": "skill", "prompts": "prompt", "tools": "tool"}
-CATALOG_STRINGS = ("id", "kind", "platform", "version", "title", "summary", "core")
-CATALOG_ROUTINE_TABLES = ("schedule", "budget", "tiers")
-SEMVER = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
-TIERS = ("light", "standard", "strong")
-
-
-def _str_list(value):
-    return isinstance(value, list) and all(isinstance(v, str) and v for v in value)
-
-
-def check_catalog_entry(entry, folder, repo_root):
-    """Check one catalog entry.toml. folder is the entry's folder path."""
-    folder = Path(folder)
-    label = str(folder)
-    errors = []
-    if not _schema_ok(entry):
-        errors.append(f"{label}: schema must be the integer 1")
-    for key in CATALOG_STRINGS:
-        if not isinstance(entry.get(key), str) or not entry.get(key):
-            errors.append(f"{label}: {key} must be a non-empty string")
-    if errors:
-        return errors
-    if not KEBAB.match(entry["id"]):
-        errors.append(f"{label}: id {entry['id']!r} is not kebab-case")
-    if entry["id"] != folder.name:
-        errors.append(f"{label}: id {entry['id']!r} does not match folder {folder.name!r}")
-    want = CATALOG_KINDS.get(folder.parent.name)
-    if want is None:
-        errors.append(f"{label}: parent folder must be one of {sorted(CATALOG_KINDS)}")
-    elif entry["kind"] != want:
-        errors.append(f"{label}: kind {entry['kind']!r} must be {want!r} in {folder.parent.name}/")
-    if not SEMVER.match(entry["version"]):
-        errors.append(f"{label}: version {entry['version']!r} is not semantic (x.y.z)")
-    core = folder / entry["core"]
-    if not core.is_file():
-        errors.append(f"{label}: core file {entry['core']!r} not found")
-    rationale = entry.get("rationale", [])
-    if not _str_list(rationale):
-        errors.append(f"{label}: rationale must be a list of paths")
-    else:
-        for r in rationale:
-            if not (Path(repo_root) / r).is_file():
-                errors.append(f"{label}: rationale {r!r} not found")
-    perms = entry.get("permissions")
-    if not isinstance(perms, dict):
-        errors.append(f"{label}: permissions table is required")
-    else:
-        if perms.get("mode") not in ("read-only", "read-write"):
-            errors.append(f"{label}: permissions.mode must be 'read-only' or 'read-write'")
-        for k in ("allow", "deny"):
-            if not _str_list(perms.get(k, [])):
-                errors.append(f"{label}: permissions.{k} must be a list of strings")
-    conns = entry.get("connectors")
-    if not isinstance(conns, dict):
-        errors.append(f"{label}: connectors table is required")
-    else:
-        for k in ("required", "optional"):
-            if not _str_list(conns.get(k, [])):
-                errors.append(f"{label}: connectors.{k} must be a list of strings")
-    if entry["kind"] == "routine":
-        for t in CATALOG_ROUTINE_TABLES:
-            if not isinstance(entry.get(t), dict):
-                errors.append(f"{label}: routines need a [{t}] table")
-        tiers = entry.get("tiers") if isinstance(entry.get("tiers"), dict) else {}
-        for step, tier in tiers.items():
-            if tier not in TIERS:
-                errors.append(f"{label}: tiers.{step} {tier!r} must be one of {TIERS}")
-    adapters = folder / "adapters"
-    if entry["platform"] == "neutral" and adapters.is_dir():
-        for a in sorted(adapters.iterdir()):
-            if a.suffix != ".md" or not KEBAB.match(a.stem):
-                errors.append(f"{label}: adapter {a.name!r} must be <platform>.md in kebab-case")
-    return errors
-
-
-def check_catalog(catalog_root, repo_root):
-    catalog_root = Path(catalog_root)
-    errors = []
-    entries = sorted(catalog_root.glob("*/*/entry.toml"))
-    for kind_dir in sorted(p for p in catalog_root.iterdir() if p.is_dir()):
-        if kind_dir.name not in CATALOG_KINDS:
-            errors.append(f"{kind_dir}: unknown catalog folder (expected {sorted(CATALOG_KINDS)})")
-            continue
-        for entry_dir in sorted(p for p in kind_dir.iterdir() if p.is_dir()):
-            if not (entry_dir / "entry.toml").is_file():
-                errors.append(f"{entry_dir}: missing entry.toml")
-    for path in entries:
-        errors.extend(check_catalog_entry(load_toml(path), path.parent, repo_root))
-    return errors, len(entries)
-
-
 def _report(what, errors):
     if errors:
         print(f"FAIL {what}:")
@@ -562,16 +470,13 @@ def main(argv):
         if args == ["questions"]:
             errors = check_questions(load_toml(QUESTIONS_PATH), load_toml(RULES_PATH), ".")
             return _report(f"{QUESTIONS_PATH} matches {RULES_PATH}", errors)
-        if args == ["catalog"]:
-            errors, n = check_catalog(CATALOG_PATH, ".")
-            return _report(f"{CATALOG_PATH}: {n} entries", errors)
     except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
         print(f"validate: {exc}", file=sys.stderr)
         return 2
     except Exception as exc:  # malformed input the checks did not anticipate; never a traceback
         print(f"validate: malformed input ({type(exc).__name__}: {exc})", file=sys.stderr)
         return 2
-    print(__doc__.strip().split("\n\n")[1], file=sys.stderr)
+    print(__doc__.strip().split("\n\n")[2], file=sys.stderr)
     return 2
 
 

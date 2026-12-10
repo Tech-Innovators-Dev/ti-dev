@@ -15,7 +15,7 @@ Context is a budget, and this area owns it; other areas point here. Load as litt
 7. Keep cards small and uniform: purpose, location, remote, ownership, relation to sibling or legacy repos, entry files, key levers. Mark each as a living pointer, not an inventory.
 8. Pin each card to a source revision that must be an ancestor of the current tip. A missing pin fails; commits since the pin are reported as drift, not failed. Assert each card still mentions its key levers, so renames are caught.
 9. If answering a question needed a repo-wide search, update the card.
-10. **Memory hygiene.** Memory is a pointer index with a size cap, pruned when stale. Do not copy facts the repo already records. Notes share one shape: the rule, why, how to apply. Keep evidence out of memory. Secrets and real customer data never go into memory, handoffs or cards ([19](19-security-trust-and-incidents.md)).
+10. **Memory hygiene.** Memory is a pointer index with a size cap, pruned when stale. Do not copy facts the repo already records. Notes share one shape: the rule, why, how to apply. Keep evidence out of memory. Secrets and real customer data never go into memory, handoffs or cards ([19](19-security-trust-and-incidents.md)). Nothing is saved to memory without the person's confirmation, unless they asked for it to be remembered (rule `confirm-before-saving-memory`).
 11. When a lesson recurs, promote it into a procedure, rule, lint or guard, and delete the note.
 12. **Measure it.** Audit context cost regularly and before charter changes; the weekly optimization run reviews context bloat from session logs ([15](15-scheduled-ops-and-governance.md)).
 

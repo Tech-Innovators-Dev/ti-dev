@@ -4,8 +4,8 @@
 #   2. every relative .md link resolves
 #   3. area files have the six headings in order
 #   4. dist/ matches a fresh build
-#   5. manifest template, rules registry, question bank and catalog validate,
-#      Hub schemas and resources validate, and the unit tests pass
+#   5. manifest template, rules registry and question bank validate,
+#      Hub schemas, examples and catalog entries validate, and the unit tests pass
 #      (python3 3.11 or newer; Hub checks need tooling/requirements-dev.txt)
 set -u
 LC_ALL=C
@@ -18,10 +18,8 @@ tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/ti-check.XXXXXX") || exit 2
 trap 'rm -rf "$tmpdir"' EXIT INT TERM
 
 targets="kit README.md CHANGELOG.md docs dist core tests"
-# Catalog: the README and every platform-neutral entry. Entries for one
-# platform, and every entry's adapters/ folder, may name their platform.
-catalog_neutral=$(grep -l '^platform = "neutral"' catalog/*/*/entry.toml 2>/dev/null | sed 's|/entry.toml$||')
-targets="$targets catalog/README.md $catalog_neutral"
+# Catalog: every entry is platform-neutral; only adapters/ folders may name a platform.
+targets="$targets catalog"
 
 # 1. Banned terms. Scans only the platform-neutral layers listed in $targets.
 # Hub folders (docs/architecture/hub, core/schema/hub) record product decisions
@@ -102,11 +100,6 @@ else
   cat "$tmpdir/out"; fail=1
 fi
 if python3 tooling/validate.py questions > "$tmpdir/out" 2>&1; then
-  cat "$tmpdir/out"
-else
-  cat "$tmpdir/out"; fail=1
-fi
-if python3 tooling/validate.py catalog > "$tmpdir/out" 2>&1; then
   cat "$tmpdir/out"
 else
   cat "$tmpdir/out"; fail=1
