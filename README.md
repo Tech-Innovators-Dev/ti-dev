@@ -1,13 +1,25 @@
-# ti-workspace kit
+# ti-dev
+
+Platform-neutral building blocks for AI agent work, kept as documentation. Nothing here runs or is scheduled by being in the repo.
+
+| Start here | If you want to |
+|---|---|
+| [catalog/](catalog/README.md) | Reuse a routine, skill, package or tool server, each with a neutral core and per-platform adapters |
+| [kit/](kit/BOOTSTRAP.md) | Set up the `ti-workspace` agent-fleet workspace in a project (below) |
+| [docs/architecture/hub/](docs/architecture/hub/README.md) | Read the AI Hub design: C4 views and decisions D1 to D20 |
+| [core/schema/hub/](core/schema/hub/README.md) | Validate a Hub resource against its JSON Schema |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Add or change an entry, schema or doc |
+
+## The ti-workspace kit
 
 `ti-workspace` sets up an AI agent-fleet workspace in any project, on any AI framework. It gives one orchestrating session and a roster of specialist lanes a charter, standing rules, pre-action guards, a ship bar of verdict stamps, task tracking, spend control and a weekly self-improvement loop. The kit is a set of platform-neutral guidelines plus a setup prompt. Your agent reads them, analyzes your project, asks what it cannot detect, and generates a native configuration for your framework.
 
-## Who it's for
+### Who it's for
 
 - Teams and solo developers who run AI agents on real codebases and want them to work autonomously without touching production unsupervised.
 - Builders porting the fleet to a new agent framework. Start with [kit/HANDOFF.md](kit/HANDOFF.md).
 
-## Quick start (any AI framework)
+### Quick start (any AI framework)
 
 1. **Add the kit.** Copy this folder into your project, or keep it alongside and point your agent at it.
 2. **Bootstrap.** Paste the prompt in [kit/BOOTSTRAP.md](kit/BOOTSTRAP.md) into your agent. It reads the guidelines and runs setup read-only first.
@@ -51,7 +63,7 @@ tooling/check.sh          # banned terms, links, area headings, bundle freshness
 
 ## Versioning
 
-The kit uses semantic versioning. The current version is in `VERSION`, and changes are listed in [CHANGELOG.md](CHANGELOG.md). The manifest records the kit and schema versions; a setup re-run migrates the manifest and shows the diff before writing.
+The repo uses semantic versioning. `VERSION` tracks the kit and the Hub schemas (`core/schema/hub/v1alpha1/` changes only by adding a new API version). Each catalog entry carries its own `spec.version`. Changes are listed in [CHANGELOG.md](CHANGELOG.md). The manifest records the kit and schema versions; a setup re-run migrates the manifest and shows the diff before writing.
 
 ## Ownership
 

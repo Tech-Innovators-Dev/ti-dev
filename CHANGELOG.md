@@ -4,6 +4,9 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
 
+### Front door
+- The README opens with an index of the repo's parts (catalog, kit, Hub design, Hub schemas). Added `CONTRIBUTING.md`: setup, adding an entry, changing a schema, checks before commit and the version scheme (`VERSION` for the kit and schemas, `spec.version` per entry). The builder brief's phase line is current.
+
 ### Catalog: Forms and Approvals and chat-with-data packages
 - Added the Form schema (`form.schema.json`) and `tooling/validate_hub.py` checks that every form field has a data policy and a place in the layout, and that both name only declared fields.
 - Added `catalog/packages/forms-and-approvals/` (an expense report form and its approval workflow) and `catalog/packages/chat-with-data/` (a question-answering workflow over governed data), each with a neutral core and generic and platform adapters.
