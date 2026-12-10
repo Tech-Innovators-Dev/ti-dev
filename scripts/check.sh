@@ -4,8 +4,8 @@
 #   2. every relative .md link resolves
 #   3. area files have the six headings in order
 #   4. dist/ matches a fresh build
-#   5. manifest template, rules registry and question bank validate, and the
-#      unit tests pass
+#   5. manifest template, rules registry, question bank and catalog validate,
+#      and the unit tests pass
 #      (python3 3.11 or newer)
 set -u
 LC_ALL=C
@@ -18,10 +18,14 @@ tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/ti-check.XXXXXX") || exit 2
 trap 'rm -rf "$tmpdir"' EXIT INT TERM
 
 targets="HANDOFF.md README.md BOOTSTRAP.md CHANGELOG.md docs templates dist core tools tests"
+# Catalog: the README and every platform-neutral entry. Entries for one
+# platform, and every entry's adapters/ folder, may name their platform.
+catalog_neutral=$(grep -l '^platform = "neutral"' catalog/*/*/entry.toml 2>/dev/null | sed 's|/entry.toml$||')
+targets="$targets catalog/README.md $catalog_neutral"
 
 # 1. Banned terms. Scans only the platform-neutral layers listed in $targets.
-# Platform adapters (adapters/, added in a later phase) are exempt by design,
-# because they must name their platform. scripts/ holds this list, so it is not scanned.
+# Platform adapters (adapters/, added in a later phase, and catalog adapters/
+# folders) are exempt by design, because they must name their platform. scripts/ holds this list, so it is not scanned.
 cat > "$tmpdir/banned" <<'EOF'
 claude|anthropic|openai|codex|gemini|copilot|cursor|sonnet|opus|haiku|\.claude|SKILL\.md|settings\.json|mcp|PreToolUse|SessionStart|PreCompact|UserPromptSubmit|SendMessage|plugin|marketplace|frontmatter|github|tmux|systemd|cgroup|/proc|terraform|playwright
 (^|[^-[:alnum:]])AGENTS\.md
@@ -33,7 +37,7 @@ swappiness
 jira
 monday
 EOF
-if grep -rniEI --exclude-dir=__pycache__ -f "$tmpdir/banned" $targets > "$tmpdir/hits" 2>/dev/null; then
+if grep -rniEI --exclude-dir=__pycache__ --exclude-dir=adapters -f "$tmpdir/banned" $targets > "$tmpdir/hits" 2>/dev/null; then
   echo "FAIL banned terms:"
   sed 's/^/  /' "$tmpdir/hits" | cut -c1-160
   fail=1
@@ -44,7 +48,7 @@ fi
 # 2. Relative .md links resolve.
 nlinks=0
 : > "$tmpdir/missing"
-for f in HANDOFF.md README.md BOOTSTRAP.md CHANGELOG.md docs/rationale/*.md; do
+for f in HANDOFF.md README.md BOOTSTRAP.md CHANGELOG.md docs/rationale/*.md $(find catalog -name '*.md' 2>/dev/null | sort); do
   dir=$(dirname "$f")
   grep -oE '\]\([^)#: ]+\.md(#[^)]*)?\)' "$f" | sed 's/^](//; s/)$//; s/#.*//' | sort -u > "$tmpdir/links"
   while IFS= read -r l; do
@@ -96,6 +100,11 @@ else
   cat "$tmpdir/out"; fail=1
 fi
 if python3 tools/validate.py questions > "$tmpdir/out" 2>&1; then
+  cat "$tmpdir/out"
+else
+  cat "$tmpdir/out"; fail=1
+fi
+if python3 tools/validate.py catalog > "$tmpdir/out" 2>&1; then
   cat "$tmpdir/out"
 else
   cat "$tmpdir/out"; fail=1

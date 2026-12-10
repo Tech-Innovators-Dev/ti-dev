@@ -35,8 +35,10 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 - The validator requires `schema` to be the integer 1, reports malformed `requires` values and rationale paths as errors, and turns any other unexpected malformed input into exit status 2 instead of a traceback.
 - BOOTSTRAP.md step 3 takes its questions only from the question bank. Rationale 17's setup flow defers to the bank, shows shipped defaults and detected values on the proposal screen, and lists the setup topics that have no manifest key yet.
 
-### Routines
-- Added `routines/weekly-agent-health-check/`: the weekly agent health check prompt, verbatim, plus its recommended schedule, model, access and install notes. Documentation only; no schedule is installed. `routines/` sits outside the neutral layers, so the banned-term scan does not cover it.
+### Catalog
+- Added `catalog/` for reusable routines, skills, prompts and tools, kept as documentation; nothing installs or schedules itself. Each entry is a folder with `entry.toml` (id, kind, platform, version, permissions, connectors and, for routines, schedule, budget and tiers), a platform-neutral core, and optional `adapters/<platform>.md` that map the core to a platform's newest native tools. `catalog/README.md` documents the layout.
+- First entry: `catalog/routines/weekly-health-check/`. It merges the weekly agent health check prompt with the rationale 15 optimization run: a no-model skip check, a snapshot on the collect tier, measuring last week's experiments, ten finding areas including spend and platform updates, reversible experiments with metric, time box and rollback, and a scorecard report with numbered proposals. Adapters: one for the first platform and `generic.md`, the template for others.
+- `tools/validate.py catalog` checks every entry; `scripts/check.sh` runs it, checks links in catalog Markdown, and scans the catalog README and neutral entries for banned terms, skipping `adapters/` folders.
 
 ## 0.1.4 (2026-10-23)
 
