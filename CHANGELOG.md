@@ -4,6 +4,9 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
 
+### Agent context for this repo
+- Added root agent instruction files for the first platform: working rules, two procedures (adding a catalog entry, syncing schemas to the runtime repo), allowed check commands and a hook that runs `tooling/check.sh` before an agent finishes. They are exempt from the neutral scan; `CONTRIBUTING.md` now holds the neutral copy of the hard rules and is scanned.
+
 ### Front door
 - The README opens with an index of the repo's parts (catalog, kit, Hub design, Hub schemas). Added `CONTRIBUTING.md`: setup, adding an entry, changing a schema, checks before commit and the version scheme (`VERSION` for the kit and schemas, `spec.version` per entry). The builder brief's phase line is current.
 

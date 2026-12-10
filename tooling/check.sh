@@ -17,7 +17,7 @@ fail=0
 tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/ti-check.XXXXXX") || exit 2
 trap 'rm -rf "$tmpdir"' EXIT INT TERM
 
-targets="kit README.md CHANGELOG.md docs dist core tests"
+targets="kit README.md CHANGELOG.md CONTRIBUTING.md docs dist core tests"
 # Catalog: every entry is platform-neutral; only adapters/ folders may name a platform.
 targets="$targets catalog"
 
@@ -26,6 +26,8 @@ targets="$targets catalog"
 # and open standards that name vendors, so they are not scanned; nor is examples/.
 # Platform adapters (adapters/, added in a later phase, and catalog adapters/
 # folders) are exempt by design, because they must name their platform. tooling/ holds this list, so it is not scanned.
+# Root agent instruction files for a platform (its rules file and hidden config folder)
+# are not in $targets for the same reason; CONTRIBUTING.md keeps the neutral copy of their rules.
 cat > "$tmpdir/banned" <<'EOF'
 claude|anthropic|openai|codex|gemini|copilot|cursor|sonnet|opus|haiku|\.claude|SKILL\.md|settings\.json|mcp|PreToolUse|SessionStart|PreCompact|UserPromptSubmit|SendMessage|plugin|marketplace|frontmatter|github|tmux|systemd|cgroup|/proc|terraform|playwright
 (^|[^-[:alnum:]])AGENTS\.md

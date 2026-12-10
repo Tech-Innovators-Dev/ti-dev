@@ -2,6 +2,15 @@
 
 This repo is documentation: entries, schemas and decision records. Changes land by pull request; nothing here is installed or scheduled live.
 
+## Hard rules
+
+- No business-specific content: no client, company, product, person or host names, cloud accounts or regulatory context.
+- Platform-neutral outside adapters: platform detail goes in `adapters/<platform>/` or an entry's `adapters/<platform>.md`. `tooling/check.sh` enforces this.
+- Documentation only: describe routines, schedules and tools; never set them up live from this repo.
+- The Hub schemas are a contract that the runtime repo copies. A schema change needs a follow-up sync there.
+
+Platform-specific agent instruction files at the root repeat these rules in that platform's own format.
+
 ## Set up
 
 ```sh
