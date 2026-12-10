@@ -139,7 +139,19 @@ def check_skill(doc, path):
     return errors
 
 
-SEMANTIC = {"Workflow": lambda doc, path: check_workflow(doc), "Skill": check_skill}
+def check_form(doc, path):
+    """Layout and field policies name only declared fields; every field has a policy and a place."""
+    spec = doc["spec"]
+    fields = set(spec["fields"]["properties"])
+    placed = [f for sec in spec["layout"]["sections"] for f in sec["fields"]]
+    errors = [f"layout names unknown field {f!r}" for f in placed if f not in fields]
+    errors += [f"fieldPolicies names unknown field {f!r}" for f in spec["fieldPolicies"] if f not in fields]
+    errors += [f"field {f!r} has no data policy" for f in sorted(fields - set(spec["fieldPolicies"]))]
+    errors += [f"field {f!r} is not in the layout" for f in sorted(fields - set(placed))]
+    return errors
+
+
+SEMANTIC = {"Workflow": lambda doc, path: check_workflow(doc), "Skill": check_skill, "Form": check_form}
 
 
 def check_file(path, registry, kinds, root=Path(".")):

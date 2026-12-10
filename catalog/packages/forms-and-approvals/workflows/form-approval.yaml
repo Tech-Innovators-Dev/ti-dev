@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../../../../core/schema/hub/v1alpha1/workflow.schema.json
+# A submission follows its approval chain; routing is deterministic code.
+apiVersion: hub.example.com/v1alpha1
+kind: Workflow
+metadata:
+  name: form-approval
+  title: Route a form submission for approval
+spec:
+  trigger:
+    type: form
+    form: expense-report
+  runAs: requester
+  budgets:
+    maxTurns: 10
+    maxDuration: P14D
+  steps:
+    - name: validate
+      type: tool
+      tool: forms.validate_submission
+      output:
+        name: submission
+        schema:
+          type: object
+          required: [valid]
+          properties:
+            valid: { type: boolean }
+      next: supervisor
+    - name: supervisor
+      type: humanApproval
+      approver: rule:requester-supervisor
+      riskTier: standard
+      reminder: PT24H
+      timeout: P3D
+      onTimeout: escalate
+      onReject: return-to-submitter
+      next: site-check
+    - name: escalate
+      type: humanApproval
+      approver: rule:supervisor-of-supervisor
+      riskTier: standard
+      timeout: P3D
+      onReject: return-to-submitter
+      next: site-check
+    - name: site-check
+      type: branch
+      cases:
+        - when: submission.amount > 500.0
+          next: site-supervisor
+      default: write-back
+    - name: site-supervisor
+      type: humanApproval
+      approver: rule:site-supervisor
+      riskTier: standard
+      reminder: PT24H
+      onReject: return-to-submitter
+      next: write-back
+    - name: write-back
+      type: tool
+      tool: system-of-record.write_result
+      runAs: service
+      next: notify
+    - name: return-to-submitter
+      type: tool
+      tool: notify.submitter
+    - name: notify
+      type: tool
+      tool: notify.submitter

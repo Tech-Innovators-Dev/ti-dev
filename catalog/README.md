@@ -46,3 +46,5 @@ Owner-specific values such as a schedule's time zone are defaults; the installer
 | [transcript-review](routines/transcript-review/routine.md) | Routine | Nightly redaction and retention, weekly pattern summary |
 | [plain-language-plan](skills/plain-language-plan/entry.yaml) | Skill | Four plain lines before any approval: what changes, who it affects, cost, undo |
 | [dev-environments](packages/dev-environments/package.md) | Package | The Hub's first package: repos, dev environments, CI and cloud as code, with plans and approvals |
+| [forms-and-approvals](packages/forms-and-approvals/package.md) | Package | Typed forms whose submissions start an approval workflow |
+| [chat-with-data](packages/chat-with-data/package.md) | Package | Plain-language questions answered from governed data, with the query and sources shown |

@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hub.example.com/schemas/v1alpha1/form.schema.json",
+  "title": "Form",
+  "description": "A versioned form: the fields as JSON Schema, a layout, a data policy per field and the workflow a submission starts. A new version publishes only after approval.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "$ref": "common.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "const": "Form"
+    },
+    "metadata": {
+      "$ref": "common.schema.json#/$defs/metadata"
+    },
+    "spec": {
+      "type": "object",
+      "required": [
+        "version",
+        "fields",
+        "layout",
+        "fieldPolicies",
+        "workflow"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "fields": {
+          "description": "JSON Schema for one submission.",
+          "type": "object",
+          "required": [
+            "type",
+            "properties"
+          ],
+          "properties": {
+            "type": {
+              "const": "object"
+            },
+            "properties": {
+              "type": "object",
+              "minProperties": 1
+            }
+          }
+        },
+        "layout": {
+          "type": "object",
+          "required": [
+            "sections"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sections": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "fields"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "fields": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fieldPolicies": {
+          "description": "Data policy per field: none, optIn or always.",
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "none",
+              "optIn",
+              "always"
+            ]
+          }
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "mobileWeb",
+              "chat",
+              "web",
+              "email"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "workflow": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "signature": {
+          "description": "True when approving a submission signs a regulated record.",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

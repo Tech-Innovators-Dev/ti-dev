@@ -12,6 +12,7 @@ JSON Schema 2020-12 files for the AI Hub's resources, one per kind, under `v1alp
 | `approval-policy.schema.json` | ApprovalPolicy | Default approvers, the routine tier as CEL conditions, promotion after unchanged approvals, blast-radius caps |
 | `routine.schema.json` | Routine | A scheduled run: cron, time zone, a workflow or instructions, `runAs`, alerting |
 | `rule-set.schema.json` | RuleSet | Instruction validation rules with severity and what they apply to |
+| `form.schema.json` | Form | A typed form: JSON Schema fields, a layout, a data policy per field, and the workflow a submission starts |
 | `skill.schema.json` | Skill | An Agent Skill folder (`SKILL.md`) with version and surfaces |
 | `tool.schema.json` | (inside Plugin) | An MCP tool definition with Hub fields in `_meta`: data policy, timeout, retryable codes, idempotency, risk tier |
 | `handoff-event.schema.json` | (message) | The agent handoff as a CloudEvents 1.0.2 event |

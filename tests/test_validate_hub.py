@@ -167,6 +167,17 @@ class HubTests(unittest.TestCase):
             self.assertHas(vh.check_catalog_entry(moved / "entry.yaml", doc, root), "parent folder must be one of")
             self.assertHas(vh.catalog_layout_errors(root), "unknown catalog folder")
 
+    def test_form_fields_need_policy_and_place(self):
+        form = vh.load_yaml(ROOT / "catalog/packages/forms-and-approvals/forms/expense-report.yaml")
+        self.assertEqual(vh.check_form(form, None), [])
+        d = copy.deepcopy(form)
+        name = next(iter(d["spec"]["fieldPolicies"]))
+        del d["spec"]["fieldPolicies"][name]
+        self.assertHas(vh.check_form(d, None), f"field {name!r} has no data policy")
+        d = copy.deepcopy(form)
+        d["spec"]["layout"]["sections"][0]["fields"].append("ghost")
+        self.assertHas(vh.check_form(d, None), "layout names unknown field 'ghost'")
+
     def test_wrong_file_name(self):
         self.assertHas(self.check_doc(self.wf(), "other.yaml"), "file name must be expense-approval.yaml")
 

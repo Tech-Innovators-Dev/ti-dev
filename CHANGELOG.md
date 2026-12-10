@@ -4,6 +4,10 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
 
+### Catalog: Forms and Approvals and chat-with-data packages
+- Added the Form schema (`form.schema.json`) and `tooling/validate_hub.py` checks that every form field has a data policy and a place in the layout, and that both name only declared fields.
+- Added `catalog/packages/forms-and-approvals/` (an expense report form and its approval workflow) and `catalog/packages/chat-with-data/` (a question-answering workflow over governed data), each with a neutral core and generic and platform adapters.
+
 ### Catalog: Dev Environments package
 - Added `catalog/packages/dev-environments/`: the package resource, its neutral core (what it sets up, the ten onboarding steps, dev agent roles by tier, the review pipeline and stamps, default rules), the default setup workflow, the dev baseline rule set, and generic and platform adapters for the coding connector.
 - The plain-language plan skill moved from `examples/` into `catalog/skills/`. Catalog folders may hold further Hub resources (workflows, rule sets) beside `entry.yaml`; all of them validate.

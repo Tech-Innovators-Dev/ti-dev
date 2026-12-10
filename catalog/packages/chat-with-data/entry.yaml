@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../../core/schema/hub/v1alpha1/package.schema.json
+apiVersion: hub.example.com/v1alpha1
+kind: Package
+metadata:
+  name: chat-with-data
+  title: Chat with data
+  description: >
+    People ask questions about their company's data in a chat widget inside
+    an app the company already uses, and every answer is limited to the data
+    that person may see.
+spec:
+  version: "0.1.0"
+  release: 1
+  department: operations
+  plugins:
+    - name: app-connector
+      versions: ">=0.1.0 <1.0.0"
+    - name: data-models
+      versions: ">=0.1.0 <1.0.0"
+  workflows:
+    - answer-data-question
+  onboarding: >
+    Connect the company's app through its API, signed in as each user, and
+    point the data environment at the company's transformation project so
+    column names and descriptions become context.
