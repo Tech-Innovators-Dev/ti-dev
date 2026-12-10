@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tooling"))
 import validate  # noqa: E402
 
 
@@ -24,7 +24,7 @@ def load(rel):
 class Base(unittest.TestCase):
     def setUp(self):
         self.rules = load("core/schema/manifest-rules.toml")
-        self.template = load("templates/manifest.template.toml")
+        self.template = load("kit/templates/manifest.template.toml")
         self.filled = load("tests/fixtures/manifest.filled.toml")
         self.registry = load("core/rules/registry.toml")
         self.questions = load("core/questions.toml")
@@ -641,7 +641,7 @@ class QuestionChecks(Base):
 class Cli(unittest.TestCase):
     def run_cli(self, *args):
         return subprocess.run(
-            [sys.executable, str(ROOT / "tools" / "validate.py"), *args],
+            [sys.executable, str(ROOT / "tooling" / "validate.py"), *args],
             cwd=ROOT, capture_output=True, text=True,
         )
 
@@ -651,7 +651,7 @@ class Cli(unittest.TestCase):
             (("registry",), 0, "ok   ", ""),
             (("questions",), 0, "ok   ", ""),
             (("manifest", "tests/fixtures/manifest.filled.toml"), 0, "ok   ", ""),
-            (("manifest", "templates/manifest.template.toml"), 1, "FAIL ", ""),
+            (("manifest", "kit/templates/manifest.template.toml"), 1, "FAIL ", ""),
             (("manifest", "tests/fixtures/missing.toml"), 2, "", "validate:"),
             (("bogus",), 2, "", "Usage"),
             ((), 2, "", "Usage"),

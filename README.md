@@ -5,12 +5,12 @@
 ## Who it's for
 
 - Teams and solo developers who run AI agents on real codebases and want them to work autonomously without touching production unsupervised.
-- Builders porting the fleet to a new agent framework. Start with [HANDOFF.md](HANDOFF.md).
+- Builders porting the fleet to a new agent framework. Start with [kit/HANDOFF.md](kit/HANDOFF.md).
 
 ## Quick start (any AI framework)
 
 1. **Add the kit.** Copy this folder into your project, or keep it alongside and point your agent at it.
-2. **Bootstrap.** Paste the prompt in [BOOTSTRAP.md](BOOTSTRAP.md) into your agent. It reads the guidelines and runs setup read-only first.
+2. **Bootstrap.** Paste the prompt in [kit/BOOTSTRAP.md](kit/BOOTSTRAP.md) into your agent. It reads the guidelines and runs setup read-only first.
 3. **Answer, review, verify.** Answer the setup questions, review the generated config and the filled manifest, then run the verify step it generates.
 
 If your framework lacks a mechanism (session events, pre-action checks, scheduled runs), setup records the fallback in the platform capability map.
@@ -20,15 +20,13 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 | Path | What it holds |
 |---|---|
 | `docs/rationale/` | One file per area (01–19). Start at [docs/rationale/00-overview.md](docs/rationale/00-overview.md); the build plan is [docs/rationale/17-adoption-map.md](docs/rationale/17-adoption-map.md). |
-| `templates/` | `manifest.template.toml`, the commented per-project manifest with every key and default. |
 | `core/` | `schema/manifest-rules.toml` (source, type, default and choices for every manifest key) and `rules/registry.toml` (the canonical core rules). |
-| `tools/` | `validate.py` checks the manifest template, a filled manifest, the rules registry, the question bank and the catalog. Python 3.11+, standard library only. |
+| `tooling/` | `validate.py` checks the manifest template, a filled manifest, the rules registry, the question bank and the catalog. Python 3.11+, standard library only. `check.sh` checks the docs; `build-bundle.sh` builds the single-file bundle. |
 | `tests/` | Unit tests for the validator and a filled manifest fixture. |
-| `scripts/` | `check.sh` checks the docs; `build-bundle.sh` builds the single-file bundle. |
 | `dist/` | `ti-workspace-kit.md`, everything in one file for agents that take a single document. |
 | `catalog/` | Reusable routines, skills, prompts and tools as documentation, one folder per entry with an `entry.toml`, a platform-neutral core and per-platform adapters. See [catalog/README.md](catalog/README.md); first entry: [weekly agent health check](catalog/routines/weekly-health-check/routine.md). |
-| [HANDOFF.md](HANDOFF.md) | The builder brief for turning the guidelines into an installable kit. |
-| [BOOTSTRAP.md](BOOTSTRAP.md) | The copy-paste setup prompt. |
+| `kit/` | The kit itself: [BOOTSTRAP.md](kit/BOOTSTRAP.md) (the copy-paste setup prompt), [HANDOFF.md](kit/HANDOFF.md) (the builder brief) and `templates/manifest.template.toml` (the commented per-project manifest with every key and default). |
+| `docs/architecture/` | Decision records for the repo itself. Start at [adr-0001](docs/architecture/adr-0001-catalog-plus-kit.md). |
 
 ## Key defaults
 
@@ -43,8 +41,8 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 Run from the repo root:
 
 ```sh
-scripts/build-bundle.sh   # rebuild the bundle in dist/ from the sources
-scripts/check.sh          # banned terms, links, area headings, bundle freshness, data shapes, tests
+tooling/build-bundle.sh   # rebuild the bundle in dist/ from the sources
+tooling/check.sh          # banned terms, links, area headings, bundle freshness, data shapes, tests
 ```
 
 `check.sh` exits non-zero on any failure. Rebuild the bundle before committing doc changes.

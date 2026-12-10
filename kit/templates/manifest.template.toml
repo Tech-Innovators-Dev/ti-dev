@@ -6,7 +6,7 @@
 # Where each key's value comes from (detect, ask or default), its type, the
 # keys that may stay empty and the closed value sets are declared in
 # core/schema/manifest-rules.toml. Empty strings mean "not filled in yet".
-# Check a filled manifest with: python3 tools/validate.py manifest <path>
+# Check a filled manifest with: python3 tooling/validate.py manifest <path>
 # Store this file in the workspace config location your platform uses.
 # Never put secret values here; reference the platform's secret store.
 

@@ -2,11 +2,11 @@
 """Validate the manifest template, a filled manifest, the rules registry and the question bank.
 
 Usage (from the repo root):
-  python3 tools/validate.py template
-  python3 tools/validate.py manifest PATH
-  python3 tools/validate.py registry
-  python3 tools/validate.py questions
-  python3 tools/validate.py catalog
+  python3 tooling/validate.py template
+  python3 tooling/validate.py manifest PATH
+  python3 tooling/validate.py registry
+  python3 tooling/validate.py questions
+  python3 tooling/validate.py catalog
 
 Exit status: 0 ok, 1 validation failed, 2 usage error or unreadable TOML.
 """
@@ -17,7 +17,7 @@ from collections import Counter
 from pathlib import Path
 
 RULES_PATH = Path("core/schema/manifest-rules.toml")
-TEMPLATE_PATH = Path("templates/manifest.template.toml")
+TEMPLATE_PATH = Path("kit/templates/manifest.template.toml")
 REGISTRY_PATH = Path("core/rules/registry.toml")
 QUESTIONS_PATH = Path("core/questions.toml")
 CATALOG_PATH = Path("catalog")

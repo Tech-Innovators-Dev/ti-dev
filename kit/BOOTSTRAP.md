@@ -39,7 +39,7 @@ The kit is at <kit-path>.
       changed only when the owner asks. When the platform has no
       poteto-mode version, offer a port; never bundle one.
    d. Generate native config for your framework plus a filled manifest
-      from <kit-path>/templates/manifest.template.toml (or the manifest
+      from <kit-path>/kit/templates/manifest.template.toml (or the manifest
       section of ti-workspace-kit.md in dist/). Merge with any
       existing agent config; never overwrite hand edits silently.
    e. Verify. Generate and run the verify step: every enabled guard's

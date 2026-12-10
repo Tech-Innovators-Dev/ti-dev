@@ -18,7 +18,7 @@ Each entry is one folder named by its `id`, holding:
 - The platform-neutral core file that `entry.toml` names in `core`.
 - `adapters/<platform>.md`: optional, one per platform. An adapter maps the core to that platform's newest native tools and may name the platform's products. `adapters/generic.md` is the template for platforms without their own adapter.
 
-The core stays platform-neutral and is scanned for platform names by `scripts/check.sh`; adapters are exempt.
+The core stays platform-neutral and is scanned for platform names by `tooling/check.sh`; adapters are exempt.
 
 ## entry.toml
 
@@ -36,4 +36,4 @@ The core stays platform-neutral and is scanned for platform names by `scripts/ch
 | `connectors` | table | `required` and `optional` lists of generic connector kinds. |
 | `schedule`, `budget`, `tiers` | table | Routines only: when it runs, its caps, and the rationale 12 tier for each step. |
 
-`python3 tools/validate.py catalog` checks every entry; `scripts/check.sh` runs it.
+`python3 tooling/validate.py catalog` checks every entry; `tooling/check.sh` runs it.

@@ -1,4 +1,4 @@
-# Catalog entry. Schema: catalog/README.md. Checked by tools/validate.py catalog.
+# Catalog entry. Schema: catalog/README.md. Checked by tooling/validate.py catalog.
 schema = 1
 id = "weekly-health-check"
 kind = "routine"

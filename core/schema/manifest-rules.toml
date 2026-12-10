@@ -1,4 +1,4 @@
-# One [[key]] per leaf of templates/manifest.template.toml. Checked by tools/validate.py.
+# One [[key]] per leaf of kit/templates/manifest.template.toml. Checked by tooling/validate.py.
 # source: ask (setup asks the owner), detect (setup reads it from the project),
 #         default (shipped value; setup shows it and asks only for changes).
 # optional: the value may stay empty in a filled manifest.

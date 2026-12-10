@@ -1,5 +1,5 @@
 # Canonical rules. Each rule names the rationale file that owns it; adapters
-# declare how a platform enforces a rule. Checked by tools/validate.py registry.
+# declare how a platform enforces a rule. Checked by tooling/validate.py registry.
 # kind: prompt | skill | tool | config | docs
 # module: "core" or a modules.<name> key in core/schema/manifest-rules.toml.
 # The owning rationale file marks the rule with rule `id`; other files point to

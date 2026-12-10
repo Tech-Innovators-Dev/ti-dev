@@ -17,7 +17,7 @@ fail=0
 tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/ti-check.XXXXXX") || exit 2
 trap 'rm -rf "$tmpdir"' EXIT INT TERM
 
-targets="HANDOFF.md README.md BOOTSTRAP.md CHANGELOG.md docs templates dist core tools tests"
+targets="kit README.md CHANGELOG.md docs dist core tests"
 # Catalog: the README and every platform-neutral entry. Entries for one
 # platform, and every entry's adapters/ folder, may name their platform.
 catalog_neutral=$(grep -l '^platform = "neutral"' catalog/*/*/entry.toml 2>/dev/null | sed 's|/entry.toml$||')
@@ -25,7 +25,7 @@ targets="$targets catalog/README.md $catalog_neutral"
 
 # 1. Banned terms. Scans only the platform-neutral layers listed in $targets.
 # Platform adapters (adapters/, added in a later phase, and catalog adapters/
-# folders) are exempt by design, because they must name their platform. scripts/ holds this list, so it is not scanned.
+# folders) are exempt by design, because they must name their platform. tooling/ holds this list, so it is not scanned.
 cat > "$tmpdir/banned" <<'EOF'
 claude|anthropic|openai|codex|gemini|copilot|cursor|sonnet|opus|haiku|\.claude|SKILL\.md|settings\.json|mcp|PreToolUse|SessionStart|PreCompact|UserPromptSubmit|SendMessage|plugin|marketplace|frontmatter|github|tmux|systemd|cgroup|/proc|terraform|playwright
 (^|[^-[:alnum:]])AGENTS\.md
@@ -48,7 +48,7 @@ fi
 # 2. Relative .md links resolve.
 nlinks=0
 : > "$tmpdir/missing"
-for f in HANDOFF.md README.md BOOTSTRAP.md CHANGELOG.md docs/rationale/*.md $(find catalog -name '*.md' 2>/dev/null | sort); do
+for f in README.md CHANGELOG.md kit/*.md $(find docs -name '*.md' | sort) $(find catalog -name '*.md' 2>/dev/null | sort); do
   dir=$(dirname "$f")
   grep -oE '\]\([^)#: ]+\.md(#[^)]*)?\)' "$f" | sed 's/^](//; s/)$//; s/#.*//' | sort -u > "$tmpdir/links"
   while IFS= read -r l; do
@@ -77,10 +77,10 @@ done
 [ "$hfail" -eq 0 ] && echo "ok   headings: $nareas area files have the six headings in order"
 
 # 4. Bundle freshness.
-if sh scripts/build-bundle.sh "$tmpdir/bundle.md" > /dev/null && cmp -s "$tmpdir/bundle.md" dist/ti-workspace-kit.md; then
+if sh tooling/build-bundle.sh "$tmpdir/bundle.md" > /dev/null && cmp -s "$tmpdir/bundle.md" dist/ti-workspace-kit.md; then
   echo "ok   bundle: dist/ti-workspace-kit.md is current"
 else
-  echo "FAIL bundle: dist/ti-workspace-kit.md is missing or stale; run scripts/build-bundle.sh"
+  echo "FAIL bundle: dist/ti-workspace-kit.md is missing or stale; run tooling/build-bundle.sh"
   fail=1
 fi
 
@@ -89,22 +89,22 @@ if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; 
   echo "check: python3 3.11 or newer is required (tomllib)" >&2
   exit 2
 fi
-if python3 tools/validate.py template > "$tmpdir/out" 2>&1; then
+if python3 tooling/validate.py template > "$tmpdir/out" 2>&1; then
   cat "$tmpdir/out"
 else
   cat "$tmpdir/out"; fail=1
 fi
-if python3 tools/validate.py registry > "$tmpdir/out" 2>&1; then
+if python3 tooling/validate.py registry > "$tmpdir/out" 2>&1; then
   cat "$tmpdir/out"
 else
   cat "$tmpdir/out"; fail=1
 fi
-if python3 tools/validate.py questions > "$tmpdir/out" 2>&1; then
+if python3 tooling/validate.py questions > "$tmpdir/out" 2>&1; then
   cat "$tmpdir/out"
 else
   cat "$tmpdir/out"; fail=1
 fi
-if python3 tools/validate.py catalog > "$tmpdir/out" 2>&1; then
+if python3 tooling/validate.py catalog > "$tmpdir/out" 2>&1; then
   cat "$tmpdir/out"
 else
   cat "$tmpdir/out"; fail=1

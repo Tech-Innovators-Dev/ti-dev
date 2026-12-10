@@ -4,6 +4,10 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
 
+### Layout: kit and tooling folders
+- Moved `BOOTSTRAP.md`, `HANDOFF.md` and `templates/` into `kit/`, and `tools/validate.py`, `scripts/check.sh` and `scripts/build-bundle.sh` into `tooling/`. Paths in the README, the kit, the validator, tests, core comments and the catalog follow the move. The bundle keeps the same content.
+- Added [docs/architecture/adr-0001-catalog-plus-kit.md](docs/architecture/adr-0001-catalog-plus-kit.md), the decision record for the repository layout.
+
 ### Repackaging phase 1: cut
 - Moved `guidelines/` to `docs/rationale/`. The files are now maintainer rationale; the package's rules registry, schema and adapters arrive in later phases. Paths in the README, HANDOFF, BOOTSTRAP, manifest template and scripts follow the move.
 - Manifest template: role tiers are keyed by archetype (`archetype.ui`, `archetype.data`, ...) instead of fixed lane names, and each lane gains an optional `tier` that overrides its archetype default.
