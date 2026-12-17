@@ -12,6 +12,8 @@ spec:
     url: https://mcp.tracker.example.com/
   auth:
     mode: perUser
+  access:
+    users: [group:all-staff]
   egress:
     - mcp.tracker.example.com
   circuitBreaker:

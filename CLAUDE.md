@@ -21,6 +21,6 @@ Add a line under `## Unreleased` in `CHANGELOG.md`. Hub checks need `pip install
 ## Where to look
 
 - Adding or changing a catalog entry: skill `add-catalog-entry`, then `catalog/README.md`.
-- Hub design and decisions D1 to D20: `docs/architecture/hub/README.md`.
+- Hub design and decisions D1 to D22: `docs/architecture/hub/README.md`.
 - Model tiers and the latest-model rule: `adapters/claude/README.md`.
 - Repo layout decisions: `docs/architecture/adr-*.md`.

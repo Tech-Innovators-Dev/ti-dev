@@ -335,6 +335,41 @@
           "description": "May change, publish or retire the workflow definition."
         }
       }
+    },
+    "uuidv7": {
+      "description": "UUIDv7, used for runs, calls, events and records.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "toolRef": {
+      "description": "A tool as <plugin>.<tool>.",
+      "type": "string",
+      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?\\.[a-z][a-z0-9_]*$"
+    },
+    "caller": {
+      "description": "Who a tool call runs as: a person (user:<id>) for runAs requester, or the workspace's service identity.",
+      "type": "string",
+      "pattern": "^(user:[a-z0-9][-a-z0-9./]*|service)$"
+    },
+    "toolAccess": {
+      "description": "Who may call a tool server through the Hub's gateway. Anything not granted is denied.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "users": {
+          "description": "People who may call it with their own connection (auth.mode perUser).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/subjectRef"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "service": {
+          "description": "Whether steps with runAs service may call it with the workspace's service connection (auth.mode service).",
+          "type": "boolean"
+        }
+      }
     }
   }
 }

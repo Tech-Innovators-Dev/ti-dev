@@ -43,7 +43,7 @@ Platform-neutral building blocks for AI agent work, kept as documentation. Nothi
 |---|---|
 | [catalog/](../catalog/README.md) | Reuse a routine, skill, package or tool server, each with a neutral core and per-platform adapters |
 | [kit/](#kit-kit-bootstrap) | Set up the `ti-workspace` agent-fleet workspace in a project (below) |
-| [docs/architecture/hub/](../docs/architecture/hub/README.md) | Read the AI Hub design: C4 views and decisions D1 to D20 |
+| [docs/architecture/hub/](../docs/architecture/hub/README.md) | Read the AI Hub design: C4 views and decisions D1 to D22 |
 | [core/schema/hub/](../core/schema/hub/README.md) | Validate a Hub resource against its JSON Schema |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Add or change an entry, schema or doc |
 
@@ -77,7 +77,7 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 | `catalog/` | Reusable routines, skills, packages and tools, each an AI Hub resource (`entry.yaml`) with a platform-neutral core and per-platform adapters. See [catalog/README.md](../catalog/README.md). |
 | `adapters/` | Conventions each platform shares across catalog entries: tier-to-model mapping and native mechanisms. See [adapters/README.md](../adapters/README.md). |
 | `kit/` | The kit itself: [BOOTSTRAP.md](#kit-kit-bootstrap) (the copy-paste setup prompt), [HANDOFF.md](#kit-kit-handoff) (the builder brief) and `templates/manifest.template.toml` (the commented per-project manifest with every key and default). |
-| `docs/architecture/` | Decision records for the repo ([adr-0001](../docs/architecture/adr-0001-catalog-plus-kit.md), [adr-0002](../docs/architecture/adr-0002-catalog-entries-are-hub-resources.md), [adr-0003](../docs/architecture/adr-0003-workflow-access.md)) and the AI Hub's C4 views and decisions D1 to D20 ([hub/](../docs/architecture/hub/README.md)). |
+| `docs/architecture/` | Decision records for the repo ([adr-0001](../docs/architecture/adr-0001-catalog-plus-kit.md), [adr-0002](../docs/architecture/adr-0002-catalog-entries-are-hub-resources.md), [adr-0003](../docs/architecture/adr-0003-workflow-access.md)) and the AI Hub's C4 views and decisions D1 to D22 ([hub/](../docs/architecture/hub/README.md)). |
 
 ## Key defaults
 
@@ -1700,6 +1700,10 @@ Agents act on their own and read untrusted content. This area protects secrets, 
 All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
+
+### Gateway data contracts
+- The tool gateway is built into the Hub on published contracts instead of an adopted gateway product (Hub decision D21). Tool server resources now declare `spec.access` (which people may call them with their own sign-in, and whether service steps may). New schemas: Connection (a stored sign-in with a secret reference), Tool call and Tool result, each with an example in `examples/messages/`.
+- Hub decision D22: infrastructure as code, configuration as YAML in Git, content as database rows, every shape a JSON Schema. `docs/architecture/hub/data-contracts.md` maps each shape to its home and walks through a gateway call.
 
 ### Workflow access
 - Every Workflow now declares `spec.access`: who may run it, view all its runs, decide its approval steps and edit it, as `user:`, `group:` or `role:` references; anything not granted is denied. `tooling/validate_hub.py` checks that each approval step's approver is granted `approve`, unless it is a `rule:` resolved at run time. The example and the three package workflows declare access. See [ADR-0003](../docs/architecture/adr-0003-workflow-access.md).

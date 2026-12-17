@@ -7,7 +7,7 @@ JSON Schema 2020-12 files for the AI Hub's resources, one per kind, under `v1alp
 | `common.schema.json` | (shared) | Envelope metadata, names, durations, cron, money, secret references, budgets, `runAs` |
 | `workflow.schema.json` | Workflow | A trigger, run budgets and steps of type agent, tool, branch, parallel or humanApproval |
 | `source.schema.json` | Source | A connected system: connection, `auth.mode`, usage note, refresh schedule |
-| `plugin.schema.json` | Plugin | An MCP server plus a Hub manifest: server mode, auth mode, tools, egress allowlist, circuit breaker |
+| `plugin.schema.json` | Plugin | An MCP server plus a Hub manifest: server mode, auth mode, who may call it, tools, egress allowlist, circuit breaker |
 | `package.schema.json` | Package | A curated bundle: plugin version ranges, skills, workflows, rule sets, approval policy, onboarding text |
 | `approval-policy.schema.json` | ApprovalPolicy | Default approvers, the routine tier as CEL conditions, promotion after unchanged approvals, blast-radius caps |
 | `routine.schema.json` | Routine | A scheduled run: cron, time zone, a workflow or instructions, `runAs`, alerting |
@@ -15,6 +15,9 @@ JSON Schema 2020-12 files for the AI Hub's resources, one per kind, under `v1alp
 | `form.schema.json` | Form | A typed form: JSON Schema fields, a layout, a data policy per field, and the workflow a submission starts |
 | `skill.schema.json` | Skill | An Agent Skill folder (`SKILL.md`) with version and surfaces |
 | `tool.schema.json` | (inside Plugin) | An MCP tool definition with Hub fields in `_meta`: data policy, timeout, retryable codes, idempotency, risk tier |
+| `connection.schema.json` | (record) | One caller's sign-in to one tool server: status, scopes, a secret reference to the credential |
+| `tool-call.schema.json` | (message) | A call to the gateway: who it runs as, the tool, its arguments, the run and step |
+| `tool-result.schema.json` | (message) | The gateway's answer: output, error or denied; also the audit record |
 | `handoff-event.schema.json` | (message) | The agent handoff as a CloudEvents 1.0.2 event |
 | `error.schema.json` | (message) | RFC 9457 problem details with Hub extensions |
 

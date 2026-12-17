@@ -9,8 +9,9 @@ This folder is the design record in the repository. It is written top down, foll
 | [context.md](context.md) | Level 1: who and what the Hub talks to |
 | [containers.md](containers.md) | Level 2: the deployable parts and where they run |
 | [components.md](components.md) | Level 3: the parts inside the runtime |
+| [data-contracts.md](data-contracts.md) | What lives in YAML, what lives in the database, and the gateway's contracts |
 | [conventions.md](conventions.md) | Level 4: the standards every file and message follows; the schemas live in [`core/schema/hub/`](../../../core/schema/hub/README.md) |
-| [adr/README.md](adr/README.md) | Decisions D1 to D20 |
+| [adr/README.md](adr/README.md) | Decisions D1 to D22 |
 
 ## How this folder relates to the rest of the repo
 

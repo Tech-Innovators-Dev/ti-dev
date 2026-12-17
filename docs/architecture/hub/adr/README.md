@@ -1,6 +1,6 @@
 # Hub decision records
 
-One file per decision, D1 to D20. The design doc stays the source of truth until build starts; these records copy only what is decided. A change to a decision lands in the design doc first, then here.
+One file per decision, D1 to D22. The design doc stays the source of truth until build starts; these records copy only what is decided. A change to a decision lands in the design doc first, then here.
 
 | # | Decision | Status |
 |---|---|---|
@@ -24,3 +24,5 @@ One file per decision, D1 to D20. The design doc stays the source of truth until
 | [D18](d18-cloud-sql-edition.md) | Cloud SQL Enterprise, then Enterprise Plus | accepted |
 | [D19](d19-built-in-model-connection.md) | Vertex AI is the built-in model connection for the prototype | accepted |
 | [D20](d20-user-first-sessions.md) | User-first sessions; MCP gateway plus workflow runtime | accepted |
+| [D21](d21-gateway-built-in.md) | The tool gateway is built into the Hub, on published data contracts | accepted |
+| [D22](d22-everything-as-code.md) | Configuration as code, contracts as schemas, content in the database | accepted |

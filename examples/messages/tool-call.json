@@ -1,0 +1,13 @@
+{
+  "callId": "01939f6a-2b00-7a00-8b00-000000000020",
+  "workspace": "acme-ops",
+  "runId": "01939f6a-1a00-7c00-8b00-000000000001",
+  "step": "find-duplicates",
+  "caller": "user:u-1042",
+  "tool": "ticket-tracker.search_tickets",
+  "arguments": {
+    "query": "printer offline"
+  },
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "requestedAt": "2026-12-17T10:12:30Z"
+}

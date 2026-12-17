@@ -22,6 +22,10 @@ Every client workflow is versioned YAML, not code ([D11](adr/d11-workflow-format
 - Lifecycle: draft, validated, active, retired. An admin approves before a workflow goes active.
 - People see numbered plain-language steps; the YAML is for admins, developers and the AI.
 
+## Tool gateway
+
+Built into the API server ([D21](adr/d21-gateway-built-in.md)). It serves the Hub's tools over MCP to workflow steps and to people's own AI apps, checks who may call each tool server, picks the caller's stored connection, and records every call. Its shapes are in [data-contracts.md](data-contracts.md).
+
 ## Middleware
 
 The control boundary. For each call: resolve the tool in the workspace, validate against its schema, check data and approval policy, invoke the adapter. It rejects any call that fails the schema before the adapter runs.

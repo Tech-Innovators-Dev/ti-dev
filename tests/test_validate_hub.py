@@ -141,6 +141,32 @@ class HubTests(unittest.TestCase):
         self.assertHas(errors, "data/task")
         self.assertHas(errors, "data/next/action")
 
+    def check_msg(self, name, msg):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / name
+            p.write_text(json.dumps(msg), encoding="utf-8")
+            return vh.check_message(p, self.registry, ROOT / vh.SCHEMA_DIR)
+
+    def msg(self, name):
+        return json.loads((ROOT / "examples/messages" / name).read_text(encoding="utf-8"))
+
+    def test_gateway_contracts(self):
+        for name in ("connection.json", "tool-call.json", "tool-result.json"):
+            self.assertEqual(self.check_msg(name, self.msg(name)), [], name)
+        plugin = vh.load_yaml(ROOT / "examples/plugins/ticket-tracker.yaml")
+        d = copy.deepcopy(plugin); del d["spec"]["access"]
+        self.assertHas(self.check_doc(d, "ticket-tracker.yaml", "plugin.schema.json"), "'access' is a required property")
+        d = copy.deepcopy(plugin); d["spec"]["access"] = {"service": True}
+        self.assertHas(self.check_doc(d, "ticket-tracker.yaml", "plugin.schema.json"), "'users' is a required property")
+        c = self.msg("connection.json"); c["authMode"] = "service"
+        self.assertHas(self.check_msg("connection-bad.json", c), "caller")
+        c = self.msg("connection.json"); c["credential"] = "token-in-plain-text"
+        self.assertHas(self.check_msg("connection-bad.json", c), "credential")
+        r = self.msg("tool-result.json"); r["status"] = "denied"
+        self.assertHas(self.check_msg("tool-result-bad.json", r), "'error' is a required property")
+        call = self.msg("tool-call.json"); del call["runId"]
+        self.assertHas(self.check_msg("tool-call-bad.json", call), "runId")
+
     def test_catalog_entry_rules(self):
         import shutil
         src = ROOT / "catalog/routines/weekly-health-check"

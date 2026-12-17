@@ -4,7 +4,8 @@ Every file, message and interface follows a published standard, so people, the A
 
 | Area | Convention |
 |---|---|
-| Config files | Kubernetes resource envelope: `apiVersion`, `kind`, `metadata`, `spec`, `status`. Kinds: Workflow, Source, Plugin, Package, ApprovalPolicy, Routine, RuleSet, Skill |
+| Where things live | Infrastructure as code, configuration as YAML in Git, content as database rows; every shape is a JSON Schema ([D22](adr/d22-everything-as-code.md), [data contracts](data-contracts.md)) |
+| Config files | Kubernetes resource envelope: `apiVersion`, `kind`, `metadata`, `spec`, `status`. Kinds: Workflow, Source, Plugin, Package, ApprovalPolicy, Routine, RuleSet, Skill, Form |
 | YAML | YAML 1.2.2, `.yaml` extension, two-space indent, `true` and `false` only, quoted times, cron strings and versions |
 | Validation | JSON Schema 2020-12, one schema per kind and `apiVersion` |
 | Keys and names | camelCase keys and enum values; kebab-case names (RFC 1123 labels); UPPER_SNAKE_CASE error codes |

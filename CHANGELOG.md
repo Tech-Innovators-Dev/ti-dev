@@ -4,6 +4,10 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
 
+### Gateway data contracts
+- The tool gateway is built into the Hub on published contracts instead of an adopted gateway product (Hub decision D21). Tool server resources now declare `spec.access` (which people may call them with their own sign-in, and whether service steps may). New schemas: Connection (a stored sign-in with a secret reference), Tool call and Tool result, each with an example in `examples/messages/`.
+- Hub decision D22: infrastructure as code, configuration as YAML in Git, content as database rows, every shape a JSON Schema. `docs/architecture/hub/data-contracts.md` maps each shape to its home and walks through a gateway call.
+
 ### Workflow access
 - Every Workflow now declares `spec.access`: who may run it, view all its runs, decide its approval steps and edit it, as `user:`, `group:` or `role:` references; anything not granted is denied. `tooling/validate_hub.py` checks that each approval step's approver is granted `approve`, unless it is a `rule:` resolved at run time. The example and the three package workflows declare access. See [ADR-0003](docs/architecture/adr-0003-workflow-access.md).
 

@@ -6,7 +6,7 @@ Platform-neutral building blocks for AI agent work, kept as documentation. Nothi
 |---|---|
 | [catalog/](catalog/README.md) | Reuse a routine, skill, package or tool server, each with a neutral core and per-platform adapters |
 | [kit/](kit/BOOTSTRAP.md) | Set up the `ti-workspace` agent-fleet workspace in a project (below) |
-| [docs/architecture/hub/](docs/architecture/hub/README.md) | Read the AI Hub design: C4 views and decisions D1 to D20 |
+| [docs/architecture/hub/](docs/architecture/hub/README.md) | Read the AI Hub design: C4 views and decisions D1 to D22 |
 | [core/schema/hub/](core/schema/hub/README.md) | Validate a Hub resource against its JSON Schema |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Add or change an entry, schema or doc |
 
@@ -40,7 +40,7 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 | `catalog/` | Reusable routines, skills, packages and tools, each an AI Hub resource (`entry.yaml`) with a platform-neutral core and per-platform adapters. See [catalog/README.md](catalog/README.md). |
 | `adapters/` | Conventions each platform shares across catalog entries: tier-to-model mapping and native mechanisms. See [adapters/README.md](adapters/README.md). |
 | `kit/` | The kit itself: [BOOTSTRAP.md](kit/BOOTSTRAP.md) (the copy-paste setup prompt), [HANDOFF.md](kit/HANDOFF.md) (the builder brief) and `templates/manifest.template.toml` (the commented per-project manifest with every key and default). |
-| `docs/architecture/` | Decision records for the repo ([adr-0001](docs/architecture/adr-0001-catalog-plus-kit.md), [adr-0002](docs/architecture/adr-0002-catalog-entries-are-hub-resources.md), [adr-0003](docs/architecture/adr-0003-workflow-access.md)) and the AI Hub's C4 views and decisions D1 to D20 ([hub/](docs/architecture/hub/README.md)). |
+| `docs/architecture/` | Decision records for the repo ([adr-0001](docs/architecture/adr-0001-catalog-plus-kit.md), [adr-0002](docs/architecture/adr-0002-catalog-entries-are-hub-resources.md), [adr-0003](docs/architecture/adr-0003-workflow-access.md)) and the AI Hub's C4 views and decisions D1 to D22 ([hub/](docs/architecture/hub/README.md)). |
 
 ## Key defaults
 
