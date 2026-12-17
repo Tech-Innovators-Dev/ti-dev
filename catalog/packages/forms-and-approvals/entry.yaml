@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../core/schema/hub/v1alpha1/package.schema.json
+apiVersion: hub.example.com/v1alpha1
+kind: Package
+metadata:
+  name: forms-and-approvals
+  title: Forms and Approvals
+  description: >
+    Custom forms filled on a phone or in chat, approvals routed by rules read
+    from the company's org graph, and approved results written back to the
+    system of record.
+spec:
+  version: "0.1.0"
+  release: 1
+  department: operations
+  plugins:
+    - name: directory
+      versions: ">=0.1.0 <1.0.0"
+    - name: chat
+      versions: ">=0.1.0 <1.0.0"
+    - name: email
+      versions: ">=0.1.0 <1.0.0"
+      optional: true
+    - name: system-of-record
+      versions: ">=0.1.0 <1.0.0"
+  skills:
+    - plain-language-plan
+  workflows:
+    - form-approval
+  approvalPolicy: routine-changes
+  presets:
+    - multi-site-operations
+  onboarding: >
+    Connect the system of record that owns the user list, sync people, sites
+    and reporting lines into the org graph, then rebuild the company's
+    existing forms and approval chains. Their admins build the rest.

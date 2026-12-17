@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tooling"))
 import validate  # noqa: E402
 
 
@@ -24,7 +24,7 @@ def load(rel):
 class Base(unittest.TestCase):
     def setUp(self):
         self.rules = load("core/schema/manifest-rules.toml")
-        self.template = load("templates/manifest.template.toml")
+        self.template = load("kit/templates/manifest.template.toml")
         self.filled = load("tests/fixtures/manifest.filled.toml")
         self.registry = load("core/rules/registry.toml")
         self.questions = load("core/questions.toml")
@@ -641,7 +641,7 @@ class QuestionChecks(Base):
 class Cli(unittest.TestCase):
     def run_cli(self, *args):
         return subprocess.run(
-            [sys.executable, str(ROOT / "tools" / "validate.py"), *args],
+            [sys.executable, str(ROOT / "tooling" / "validate.py"), *args],
             cwd=ROOT, capture_output=True, text=True,
         )
 
@@ -651,7 +651,7 @@ class Cli(unittest.TestCase):
             (("registry",), 0, "ok   ", ""),
             (("questions",), 0, "ok   ", ""),
             (("manifest", "tests/fixtures/manifest.filled.toml"), 0, "ok   ", ""),
-            (("manifest", "templates/manifest.template.toml"), 1, "FAIL ", ""),
+            (("manifest", "kit/templates/manifest.template.toml"), 1, "FAIL ", ""),
             (("manifest", "tests/fixtures/missing.toml"), 2, "", "validate:"),
             (("bogus",), 2, "", "Usage"),
             ((), 2, "", "Usage"),
@@ -687,57 +687,6 @@ class Cli(unittest.TestCase):
                     self.assertEqual(result.returncode, 2, result.stderr)
                     self.assertNotIn("Traceback", result.stderr)
                     self.assertIn("validate:", result.stderr)
-
-
-class CatalogChecks(unittest.TestCase):
-    ENTRY = ROOT / "catalog/routines/weekly-health-check"
-
-    def copy_entry(self, tmp):
-        dst = Path(tmp) / "catalog/routines/weekly-health-check"
-        shutil.copytree(self.ENTRY, dst)
-        return dst
-
-    def test_shipped_catalog_passes(self):
-        errors, n = validate.check_catalog(ROOT / "catalog", ROOT)
-        self.assertEqual(errors, [])
-        self.assertGreaterEqual(n, 1)
-
-    def test_failures(self):
-        base = validate.load_toml(self.ENTRY / "entry.toml")
-        cases = [
-            ("schema", lambda e: e.update(schema=True), "schema must be the integer 1"),
-            ("id", lambda e: e.update(id="other-name"), "does not match folder"),
-            ("kebab", lambda e: e.update(id="Bad_Id"), "not kebab-case"),
-            ("kind", lambda e: e.update(kind="skill"), "must be 'routine'"),
-            ("version", lambda e: e.update(version="1.0"), "not semantic"),
-            ("core", lambda e: e.update(core="missing.md"), "core file"),
-            ("rationale", lambda e: e.update(rationale=["docs/nope.md"]), "rationale 'docs/nope.md' not found"),
-            ("perm mode", lambda e: e["permissions"].update(mode="write"), "permissions.mode"),
-            ("perm list", lambda e: e["permissions"].update(allow="all"), "permissions.allow"),
-            ("no perms", lambda e: e.pop("permissions"), "permissions table is required"),
-            ("connectors", lambda e: e["connectors"].update(required=[1]), "connectors.required"),
-            ("schedule", lambda e: e.pop("schedule"), "need a [schedule] table"),
-            ("tier", lambda e: e["tiers"].update(analyze="huge"), "tiers.analyze"),
-            ("missing string", lambda e: e.pop("title"), "title must be a non-empty string"),
-        ]
-        for name, mutate, expected in cases:
-            with self.subTest(name):
-                entry = copy.deepcopy(base)
-                mutate(entry)
-                errors = validate.check_catalog_entry(entry, self.ENTRY, ROOT)
-                self.assertTrue(any(expected in e for e in errors), errors)
-
-    def test_folder_shape(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            dst = self.copy_entry(tmp)
-            (dst / "adapters" / "Bad Name.txt").write_text("x")
-            (Path(tmp) / "catalog/routines/empty-entry").mkdir()
-            (Path(tmp) / "catalog/widgets").mkdir()
-            errors, _ = validate.check_catalog(Path(tmp) / "catalog", ROOT)
-            joined = "\n".join(errors)
-            self.assertIn("adapter 'Bad Name.txt'", joined)
-            self.assertIn("empty-entry: missing entry.toml", joined)
-            self.assertIn("unknown catalog folder", joined)
 
 
 if __name__ == "__main__":

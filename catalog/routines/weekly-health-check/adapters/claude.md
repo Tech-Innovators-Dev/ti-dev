@@ -1,6 +1,6 @@
 # Claude adapter: weekly agent health check
 
-Load this with [../routine.md](../routine.md). The core says *what*; this says *how* on Claude, using Claude's newest native tools. Where this adapter and the workspace's own playbook differ, the playbook wins. Feature names below were current in December 2026; step 3.10 keeps them current.
+Load this with [../routine.md](../routine.md). The core says *what*; this says *how* on Claude. Shared Claude conventions (tiers, the latest-model rule, mechanisms) are in [adapters/claude/README.md](../../../../adapters/claude/README.md); this file adds only what is specific to this routine. Where this adapter and the workspace's own playbook differ, the playbook wins. Feature names below were current in December 2026; step 3.10 keeps them current.
 
 ## Run setup
 
@@ -8,10 +8,9 @@ Load this with [../routine.md](../routine.md). The core says *what*; this says *
 |---|---|
 | Where | Claude Code scheduled task in the cloud, one fresh session per firing, in the environment that has the workspace repo. |
 | Schedule | `CRON_TZ=America/New_York 37 8 * * 1` (Mondays 8:37 AM New York). The owner approves it before it is created. |
-| Main model | Sonnet 5.5 (`claude-sonnet-5-5`), the standard tier. |
-| Tier map | light: Haiku 5.5 (`claude-haiku-5-5`); standard: Sonnet 5.5; strong: Opus 5.5 (`claude-opus-5-5`). Pin the model on every subagent launch; never let one inherit. |
+| Main model | The mid tier (Sonnet 5.5 today). Tiers per step are in `entry.yaml`. |
 | Notify | Push notification on finish. Email only if the owner asks. |
-| Connectors | Only those in `entry.toml`: the code host (GitHub access on the environment), plus Slack, the tracker or usage connectors if the owner grants them to the scheduled task. |
+| Connectors | Only those in `entry.yaml`: the code host (GitHub access on the environment), plus Slack, the tracker or usage connectors if the owner grants them to the scheduled task. |
 | Skills | Load the workspace's project skill if present, then the account skill `weekly-agent-health-check` if present. Both defer to the workspace playbook. |
 | Permissions | Read-only. Plan or default permission mode; no `--dangerously-skip-permissions`. Allow only read tools, `gh api` GET calls and read-only shell. |
 

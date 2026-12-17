@@ -1,0 +1,19 @@
+{
+  "id": "01939f6a-0b00-7a00-8b00-000000000010",
+  "workspace": "acme-ops",
+  "plugin": "ticket-tracker",
+  "caller": "user:u-1042",
+  "authMode": "perUser",
+  "scopes": [
+    "tickets:read",
+    "tickets:write"
+  ],
+  "status": "active",
+  "credential": {
+    "store": "hub-tokens",
+    "key": "acme-ops/ticket-tracker/u-1042"
+  },
+  "createdAt": "2026-12-17T09:00:00Z",
+  "expiresAt": "2027-01-16T09:00:00Z",
+  "lastUsedAt": "2026-12-17T10:12:30Z"
+}

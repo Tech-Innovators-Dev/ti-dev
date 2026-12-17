@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../core/schema/hub/v1alpha1/form.schema.json
+apiVersion: hub.example.com/v1alpha1
+kind: Form
+metadata:
+  name: expense-report
+  title: Expense report
+spec:
+  version: "1.0.0"
+  channels: [mobileWeb, chat]
+  workflow: form-approval
+  fields:
+    type: object
+    required: [site, amount, category, receipt]
+    properties:
+      site: { type: string, title: Site }
+      amount: { type: number, minimum: 0, title: Amount }
+      category: { enum: [travel, supplies, repairs, other], title: Category }
+      note: { type: string, maxLength: 500, title: Note }
+      receipt: { type: string, format: uri, title: Receipt photo }
+  layout:
+    sections:
+      - title: Expense
+        fields: [site, amount, category, note]
+      - title: Receipt
+        fields: [receipt]
+  fieldPolicies:
+    site: always
+    amount: always
+    category: always
+    note: optIn
+    receipt: optIn

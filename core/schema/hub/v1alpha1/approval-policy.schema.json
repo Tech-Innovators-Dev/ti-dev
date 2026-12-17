@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hub.example.com/schemas/v1alpha1/approval-policy.schema.json",
+  "title": "ApprovalPolicy",
+  "description": "A workspace's routine tier and approver defaults. Routine changes apply under this policy with an Undo link.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "$ref": "common.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "const": "ApprovalPolicy"
+    },
+    "metadata": {
+      "$ref": "common.schema.json#/$defs/metadata"
+    },
+    "spec": {
+      "type": "object",
+      "required": [
+        "defaultApprovers",
+        "routine"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "defaultApprovers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(role|group|user):[A-Za-z0-9][-A-Za-z0-9_.]*$"
+          }
+        },
+        "routine": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "description",
+              "when"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "$ref": "common.schema.json#/$defs/name"
+              },
+              "description": {
+                "type": "string"
+              },
+              "when": {
+                "$ref": "common.schema.json#/$defs/cel"
+              }
+            }
+          }
+        },
+        "promotion": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "afterUnchangedApprovals": {
+              "type": "integer",
+              "minimum": 2
+            }
+          }
+        },
+        "approvalTimeout": {
+          "$ref": "common.schema.json#/$defs/duration"
+        },
+        "planExpiry": {
+          "$ref": "common.schema.json#/$defs/duration"
+        },
+        "blastRadius": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxWrites": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxTargets": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

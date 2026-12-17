@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hub.example.com/schemas/v1alpha1/tool-result.schema.json",
+  "title": "Tool result",
+  "description": "What the gateway returns for one tool call: the tool's output on success, an RFC 9457 error otherwise. Also the audit record's body.",
+  "type": "object",
+  "required": [
+    "callId",
+    "status",
+    "durationMs",
+    "completedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "callId": {
+      "$ref": "common.schema.json#/$defs/uuidv7"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "error",
+        "denied"
+      ]
+    },
+    "output": {
+      "description": "The tool's structured content.",
+      "type": "object"
+    },
+    "error": {
+      "$ref": "error.schema.json"
+    },
+    "connection": {
+      "$ref": "common.schema.json#/$defs/uuidv7",
+      "description": "The connection used, for audit."
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "completedAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "output"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "error",
+              "denied"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "specversion": "1.0",
+  "id": "01939f6a-2b4c-7d10-9a2e-4f5b6c7d8e9f",
+  "source": "/workspaces/acme-dev/runs/01939f6a-1a00-7c00-8b00-000000000001",
+  "type": "com.example.hub.handoff.v1",
+  "time": "2026-12-10T15:04:05Z",
+  "datacontenttype": "application/json",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "data": {
+    "fromRole": "project-manager",
+    "toRole": "implementer",
+    "step": "add-csv-export",
+    "task": "Add a CSV export button to the invoices page.",
+    "context": {
+      "inputs": { "repository": "portal", "approvedPlanHash": "sha256:9f2c1e" },
+      "untrusted": []
+    },
+    "next": { "action": "delegate", "target": "implementer" }
+  }
+}

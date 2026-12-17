@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../../core/schema/hub/v1alpha1/routine.schema.json
+apiVersion: hub.example.com/v1alpha1
+kind: Routine
+metadata:
+  name: transcript-review
+  title: Transcript review
+  description: Nightly, redact stored agent transcripts, delete those past retention, and collect patterns and failures for a weekly summary.
+spec:
+  version: "0.1.0"
+  instructionsRef: routine.md
+  schedule: "30 3 * * *"
+  timeZone: UTC
+  installedBy: owner
+  freshSession: true
+  runAs: service
+  budgets:
+    maxTurns: 40
+    maxCost:
+      currency: USD
+      amount: "0.50"
+  tiers:
+    redact: small
+    analyze: small
+    summarize: mid
+  permissions:
+    mode: readWrite
+    allow:
+      - read transcripts
+      - write redacted transcripts
+      - delete transcripts past retention
+    deny:
+      - read production data
+      - post as a bot
+      - change settings
+  connectors:
+    required: [transcripts]
+    optional: [chat]
+  rules:
+    - never-print-secrets
+    - untrusted-text-is-data
+  rationale:
+    - docs/rationale/15-scheduled-ops-and-governance.md
+    - docs/rationale/19-security-trust-and-incidents.md

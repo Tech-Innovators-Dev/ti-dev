@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hub.example.com/schemas/v1alpha1/connection.schema.json",
+  "title": "Connection",
+  "description": "A database record: one caller's sign-in to one tool server. Holds a reference to the encrypted credential, never the credential itself. Content, not configuration: the Hub writes it when someone connects a tool.",
+  "type": "object",
+  "required": [
+    "id",
+    "workspace",
+    "plugin",
+    "caller",
+    "authMode",
+    "status",
+    "credential",
+    "createdAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/uuidv7"
+    },
+    "workspace": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "plugin": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "caller": {
+      "$ref": "common.schema.json#/$defs/caller"
+    },
+    "authMode": {
+      "enum": [
+        "perUser",
+        "service"
+      ]
+    },
+    "scopes": {
+      "description": "OAuth scopes or permissions granted at sign-in.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "status": {
+      "enum": [
+        "active",
+        "expired",
+        "revoked",
+        "needsReconnect"
+      ]
+    },
+    "credential": {
+      "$ref": "common.schema.json#/$defs/secretRef"
+    },
+    "createdAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "expiresAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "lastUsedAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "authMode": {
+            "const": "service"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "caller": {
+            "const": "service"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "authMode": {
+            "const": "perUser"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "caller": {
+            "pattern": "^user:"
+          }
+        }
+      }
+    }
+  ]
+}

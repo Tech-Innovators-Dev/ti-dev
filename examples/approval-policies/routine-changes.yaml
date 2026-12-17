@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../core/schema/hub/v1alpha1/approval-policy.schema.json
+# The routine tier a workspace starts with: narrow on purpose.
+apiVersion: hub.example.com/v1alpha1
+kind: ApprovalPolicy
+metadata:
+  name: routine-changes
+spec:
+  defaultApprovers:
+    - group:workspace-admins
+  routine:
+    - name: dependency-updates
+      description: Dependency updates that pass CI.
+      when: change.type == "dependencyUpdate" && change.ci == "passed"
+    - name: docs-only
+      description: Changes that touch documentation only.
+      when: change.paths.all(p, p.endsWith(".md"))
+    - name: dev-environment-from-template
+      description: A new dev environment from an approved template.
+      when: change.type == "devEnvironment" && change.template in approved.templates
+  promotion:
+    afterUnchangedApprovals: 5
+  approvalTimeout: PT24H
+  planExpiry: P7D
+  blastRadius:
+    maxWrites: 20
+    maxTargets: 5

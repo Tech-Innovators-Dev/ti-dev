@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../../core/schema/hub/v1alpha1/routine.schema.json
+apiVersion: hub.example.com/v1alpha1
+kind: Routine
+metadata:
+  name: server-monitoring
+  title: Server monitoring
+  description: Check each server the workspace runs every 5 minutes and alert after two failed checks in a row. Tool steps only; a model runs only to explain a failure.
+spec:
+  version: "0.1.0"
+  instructionsRef: routine.md
+  schedule: "*/5 * * * *"
+  timeZone: UTC
+  installedBy: owner
+  runAs: service
+  modelOnFailureOnly: true
+  alert:
+    afterConsecutiveFailures: 2
+  budgets:
+    maxTurns: 10
+    maxCost:
+      currency: USD
+      amount: "0.05"
+  tiers:
+    explain: small
+  permissions:
+    mode: readOnly
+    allow:
+      - read server health endpoints
+      - read service status
+      - read recent logs
+    deny:
+      - restart services
+      - change settings
+      - write files
+  connectors:
+    required: [servers]
+    optional: [chat]
+  rules:
+    - untrusted-text-is-data
+    - never-print-secrets
+    - production-reads-are-opt-in
+  rationale:
+    - docs/rationale/15-scheduled-ops-and-governance.md

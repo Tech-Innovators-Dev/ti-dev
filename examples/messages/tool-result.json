@@ -1,0 +1,15 @@
+{
+  "callId": "01939f6a-2b00-7a00-8b00-000000000020",
+  "status": "ok",
+  "output": {
+    "tickets": [
+      {
+        "key": "OPS-118",
+        "title": "Printer offline on floor 2"
+      }
+    ]
+  },
+  "connection": "01939f6a-0b00-7a00-8b00-000000000010",
+  "durationMs": 412,
+  "completedAt": "2026-12-17T10:12:31Z"
+}

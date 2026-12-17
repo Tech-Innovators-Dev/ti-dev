@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../../core/schema/hub/v1alpha1/routine.schema.json
+apiVersion: hub.example.com/v1alpha1
+kind: Routine
+metadata:
+  name: weekly-health-check
+  title: Weekly agent health check
+  description: >
+    Read-only weekly review of the agent setup: measure last week's
+    experiments, find friction, waste, drift and gaps, and propose numbered,
+    reversible changes for the owner to pick.
+spec:
+  version: "0.2.0"
+  instructionsRef: routine.md
+  # Defaults; the installer overrides them per workspace. Off the top of the
+  # hour, where scheduled runs queue.
+  schedule: "37 8 * * 1"
+  timeZone: America/New_York
+  installedBy: owner
+  freshSession: true
+  runAs: service
+  budgets:
+    maxTurns: 120
+    maxCost:
+      currency: USD
+      amount: "5.00"
+    maxMonthlyCost:
+      currency: USD
+      amount: "25.00"
+  tiers:
+    collect: small
+    analyze: mid
+    design: large
+  permissions:
+    mode: readOnly
+    allow:
+      - read repository
+      - read code host history
+      - read session logs
+      - read chat transcripts
+      - read spend and usage reports
+    deny:
+      - write files
+      - push
+      - open issues or pull requests
+      - post as a bot
+      - change settings
+      - create or change schedules
+      - read production data
+  connectors:
+    required: [code-host]
+    optional: [chat, tracker, usage]
+  rules:
+    - untrusted-text-is-data
+    - never-print-secrets
+    - stop-flag-blocks-every-write
+    - pin-model-tier-on-every-launch
+  rationale:
+    - docs/rationale/15-scheduled-ops-and-governance.md
+    - docs/rationale/12-model-policy-and-spend.md

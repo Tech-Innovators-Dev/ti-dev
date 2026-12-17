@@ -1,0 +1,4 @@
+# Repo tooling only. The kit itself stays standard-library only.
+# Needed by tooling/validate_hub.py (JSON Schema 2020-12 and YAML).
+jsonschema==4.26.0
+PyYAML==6.0.3

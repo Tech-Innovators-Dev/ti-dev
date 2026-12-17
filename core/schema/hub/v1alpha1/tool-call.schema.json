@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hub.example.com/schemas/v1alpha1/tool-call.schema.json",
+  "title": "Tool call",
+  "description": "What the Hub's gateway receives for one tool call, before middleware checks it. Every call names who it runs as; the gateway resolves the matching connection.",
+  "type": "object",
+  "required": [
+    "callId",
+    "workspace",
+    "caller",
+    "tool",
+    "arguments",
+    "requestedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "callId": {
+      "$ref": "common.schema.json#/$defs/uuidv7"
+    },
+    "workspace": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "runId": {
+      "$ref": "common.schema.json#/$defs/uuidv7",
+      "description": "Set when the call comes from a workflow run; absent for a person's own AI app."
+    },
+    "step": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "caller": {
+      "$ref": "common.schema.json#/$defs/caller"
+    },
+    "tool": {
+      "$ref": "common.schema.json#/$defs/toolRef"
+    },
+    "arguments": {
+      "description": "Checked against the tool's inputSchema.",
+      "type": "object"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "traceparent": {
+      "description": "W3C Trace Context header value.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{2}-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"
+    },
+    "requestedAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    }
+  },
+  "dependentRequired": {
+    "step": [
+      "runId"
+    ]
+  }
+}

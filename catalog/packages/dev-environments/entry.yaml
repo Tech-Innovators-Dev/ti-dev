@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../../core/schema/hub/v1alpha1/package.schema.json
+apiVersion: hub.example.com/v1alpha1
+kind: Package
+metadata:
+  name: dev-environments
+  title: Dev Environments
+  description: >
+    A professional engineering setup on day one: repos, dev containers, CI
+    and cloud deploys, every change planned, approved and kept as code in the
+    company's own version-control organization.
+spec:
+  version: "0.1.0"
+  release: 1
+  department: engineering
+  plugins:
+    - name: chat
+      versions: ">=0.1.0 <1.0.0"
+    - name: code-host
+      versions: ">=0.1.0 <1.0.0"
+    - name: ci
+      versions: ">=0.1.0 <1.0.0"
+    - name: cloud-account
+      versions: ">=0.1.0 <1.0.0"
+    - name: secrets-manager
+      versions: ">=0.1.0 <1.0.0"
+    - name: task-tracker
+      versions: ">=0.1.0 <1.0.0"
+      optional: true
+  skills:
+    - plain-language-plan
+  workflows:
+    - environment-setup
+  ruleSets:
+    - dev-baseline
+  approvalPolicy: routine-changes
+  onboarding: >
+    Connect identity, chat, the code host, the cloud account and the task
+    tracker. The Hub reads what exists, writes a gap report against the
+    baseline, and proposes plans an approver signs off before anything
+    changes. See package.md.
+  evals: evals/dev-environments/

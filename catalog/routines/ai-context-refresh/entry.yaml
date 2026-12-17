@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../../core/schema/hub/v1alpha1/routine.schema.json
+apiVersion: hub.example.com/v1alpha1
+kind: Routine
+metadata:
+  name: ai-context-refresh
+  title: AI context refresh
+  description: Keep the context agents read (agent briefing files, skills, sub-agent definitions) in step with the code, after each merge and in a nightly full pass. Changes arrive as pull requests.
+spec:
+  version: "0.1.0"
+  instructionsRef: routine.md
+  # Nightly full pass; the adapter also wires the after-merge trigger.
+  schedule: "15 2 * * *"
+  timeZone: UTC
+  installedBy: owner
+  freshSession: true
+  runAs: service
+  budgets:
+    maxTurns: 60
+    maxCost:
+      currency: USD
+      amount: "1.00"
+  tiers:
+    scan: small
+    draft: mid
+  permissions:
+    mode: readWrite
+    allow:
+      - read repository
+      - create a branch
+      - open a draft pull request
+    deny:
+      - push to the default branch
+      - merge
+      - change settings
+  connectors:
+    required: [code-host]
+  rules:
+    - untrusted-text-is-data
+    - leave-it-clean
+    - committed-config-edits-ask
+  rationale:
+    - docs/rationale/13-context-cards-and-memory.md

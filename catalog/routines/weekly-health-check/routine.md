@@ -12,7 +12,7 @@ Make the agent setup in this workspace leaner, cheaper, more accurate and less d
 2. **Never loosen a gate.** Proposals may remove prompts for safe dev work (local, staging, worktrees, read-only production where the owner granted it). Production writes, deploys, merges, secrets, identity and access, schedules, spend, destructive version-control commands and anything customer-facing keep asking.
 3. **Redact.** Strip secrets and customer personal data before analysis. Quote only the shortest excerpt that proves a point, with its date and source.
 4. **Respect the stop flag.** If the workspace emergency stop is set, or unreadable, record a skip and end.
-5. **Stay in budget.** Honor the turn cap, the per-run cost cap and the monthly limit in `entry.toml`. If a cap would be exceeded, stop collecting, report what you have and say what was cut.
+5. **Stay in budget.** Honor the turn cap, the per-run cost cap and the monthly limit in `entry.yaml`. If a cap would be exceeded, stop collecting, report what you have and say what was cut.
 6. **Humans merge.** Every picked change goes through a pull request that is not ready to merge until the workspace's review gates pass, including a clean automated review of the head commit with every finding resolved. No agent merges it.
 7. **One session per set of files.** Do not start picked changes while another session edits the same files.
 
@@ -86,4 +86,4 @@ If nothing is worth changing, reply only: "No changes proposed this week." Then 
 
 ## First run only
 
-If the workspace has no weekly schedule for this routine yet, propose one from `entry.toml` (day, time, time zone, tiers, budget, connectors) and wait for the owner's approval before creating it.
+If the workspace has no weekly schedule for this routine yet, propose one from `entry.yaml` (schedule, time zone, tiers, budgets, connectors) and wait for the owner's approval before creating it.
