@@ -8,6 +8,10 @@ spec:
   trigger:
     type: chat
   runAs: requester
+  access:
+    run: [group:data-readers]
+    view: [group:data-owners]
+    edit: [group:workspace-admins]
   budgets:
     maxTurns: 12
     maxCost:

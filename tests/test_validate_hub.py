@@ -178,6 +178,19 @@ class HubTests(unittest.TestCase):
         d["spec"]["layout"]["sections"][0]["fields"].append("ghost")
         self.assertHas(vh.check_form(d, None), "layout names unknown field 'ghost'")
 
+    def test_workflow_access(self):
+        d = self.wf(); del d["spec"]["access"]
+        self.assertHas(self.check_doc(d, "expense-approval.yaml"), "'access' is a required property")
+        d = self.wf(); d["spec"]["access"]["run"] = ["everyone"]
+        self.assertHas(self.check_doc(d, "expense-approval.yaml"), "spec/access/run/0")
+        d = self.wf(); d["spec"]["access"]["approve"] = ["group:finance"]
+        self.assertHas(self.check_doc(d, "expense-approval.yaml"), "approver 'role:manager' is not in spec.access.approve")
+        d = self.wf(); d["spec"]["access"]["approve"] = ["group:finance"]
+        for step in d["spec"]["steps"]:
+            if step.get("type") == "humanApproval":
+                step["approver"] = "rule:requester-supervisor"
+        self.assertEqual(self.check_doc(d, "expense-approval.yaml"), [])
+
     def test_wrong_file_name(self):
         self.assertHas(self.check_doc(self.wf(), "other.yaml"), "file name must be expense-approval.yaml")
 

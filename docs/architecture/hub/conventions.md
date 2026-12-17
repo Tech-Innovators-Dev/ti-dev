@@ -19,6 +19,7 @@ Every file, message and interface follows a published standard, so people, the A
 | Errors | RFC 9457 problem details |
 | Events and webhooks | CloudEvents 1.0.2; Standard Webhooks signatures |
 | Tracing | OpenTelemetry GenAI semantic conventions, version pinned; W3C Trace Context |
+| Workflow access | `spec.access` on every Workflow: `run`, `view`, `approve` and `edit`, each a list of `user:`, `group:` or `role:` references. Anything not granted is denied. The Hub enforces it; the tool gateway governs only tool access |
 | Identity | OpenID Connect; OAuth 2.1 profile; SCIM 2.0; Token Exchange (RFC 8693); WebAuthn passkeys |
 | Tools and agents | MCP 2026-07-28, Agent Skills, AGENTS.md, A2A 1.0 |
 | Infrastructure as code | Terraform or OpenTofu, one state per environment |

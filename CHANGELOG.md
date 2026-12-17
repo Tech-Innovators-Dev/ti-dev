@@ -4,6 +4,9 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
 
+### Workflow access
+- Every Workflow now declares `spec.access`: who may run it, view all its runs, decide its approval steps and edit it, as `user:`, `group:` or `role:` references; anything not granted is denied. `tooling/validate_hub.py` checks that each approval step's approver is granted `approve`, unless it is a `rule:` resolved at run time. The example and the three package workflows declare access. See [ADR-0003](docs/architecture/adr-0003-workflow-access.md).
+
 ### Agent context for this repo
 - Added root agent instruction files for the first platform: working rules, two procedures (adding a catalog entry, syncing schemas to the runtime repo), allowed check commands and a hook that runs `tooling/check.sh` before an agent finishes. They are exempt from the neutral scan; `CONTRIBUTING.md` now holds the neutral copy of the hard rules and is scanned.
 

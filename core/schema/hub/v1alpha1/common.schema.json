@@ -283,6 +283,58 @@
         "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
       },
       "uniqueItems": true
+    },
+    "subjectRef": {
+      "description": "Who a permission is granted to: user:<id>, group:<name> or role:<name>.",
+      "type": "string",
+      "pattern": "^(user|group|role):[a-z0-9][-a-z0-9./]*$"
+    },
+    "workflowAccess": {
+      "description": "Who may use a workflow, enforced by the Hub. Anything not granted is denied.",
+      "type": "object",
+      "required": [
+        "run",
+        "edit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "run": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/subjectRef"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "May start the workflow and see their own runs."
+        },
+        "view": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/subjectRef"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "May see every run of the workflow, its inputs, outputs and audit trail."
+        },
+        "approve": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/subjectRef"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "May decide humanApproval steps. Each step's approver must be listed here unless it is a rule: approver resolved at run time."
+        },
+        "edit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/subjectRef"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "May change, publish or retire the workflow definition."
+        }
+      }
     }
   }
 }

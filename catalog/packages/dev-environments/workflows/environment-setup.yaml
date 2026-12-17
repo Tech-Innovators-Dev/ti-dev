@@ -9,6 +9,11 @@ spec:
   trigger:
     type: chat
   runAs: requester
+  access:
+    run: [group:workspace-admins]
+    view: [group:developers]
+    approve: [group:workspace-admins]
+    edit: [group:workspace-admins]
   budgets:
     maxTurns: 200
     maxCost:

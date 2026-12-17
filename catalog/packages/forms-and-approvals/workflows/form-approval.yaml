@@ -10,6 +10,10 @@ spec:
     type: form
     form: expense-report
   runAs: requester
+  access:
+    run: [group:all-staff]
+    view: [group:finance, group:site-supervisors]
+    edit: [group:workspace-admins]
   budgets:
     maxTurns: 10
     maxDuration: P14D

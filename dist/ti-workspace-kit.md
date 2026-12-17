@@ -77,7 +77,7 @@ If your framework lacks a mechanism (session events, pre-action checks, schedule
 | `catalog/` | Reusable routines, skills, packages and tools, each an AI Hub resource (`entry.yaml`) with a platform-neutral core and per-platform adapters. See [catalog/README.md](../catalog/README.md). |
 | `adapters/` | Conventions each platform shares across catalog entries: tier-to-model mapping and native mechanisms. See [adapters/README.md](../adapters/README.md). |
 | `kit/` | The kit itself: [BOOTSTRAP.md](#kit-kit-bootstrap) (the copy-paste setup prompt), [HANDOFF.md](#kit-kit-handoff) (the builder brief) and `templates/manifest.template.toml` (the commented per-project manifest with every key and default). |
-| `docs/architecture/` | Decision records for the repo ([adr-0001](../docs/architecture/adr-0001-catalog-plus-kit.md), [adr-0002](../docs/architecture/adr-0002-catalog-entries-are-hub-resources.md)) and the AI Hub's C4 views and decisions D1 to D20 ([hub/](../docs/architecture/hub/README.md)). |
+| `docs/architecture/` | Decision records for the repo ([adr-0001](../docs/architecture/adr-0001-catalog-plus-kit.md), [adr-0002](../docs/architecture/adr-0002-catalog-entries-are-hub-resources.md), [adr-0003](../docs/architecture/adr-0003-workflow-access.md)) and the AI Hub's C4 views and decisions D1 to D20 ([hub/](../docs/architecture/hub/README.md)). |
 
 ## Key defaults
 
@@ -1700,6 +1700,9 @@ Agents act on their own and read untrusted content. This area protects secrets, 
 All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
+
+### Workflow access
+- Every Workflow now declares `spec.access`: who may run it, view all its runs, decide its approval steps and edit it, as `user:`, `group:` or `role:` references; anything not granted is denied. `tooling/validate_hub.py` checks that each approval step's approver is granted `approve`, unless it is a `rule:` resolved at run time. The example and the three package workflows declare access. See [ADR-0003](../docs/architecture/adr-0003-workflow-access.md).
 
 ### Agent context for this repo
 - Added root agent instruction files for the first platform: working rules, two procedures (adding a catalog entry, syncing schemas to the runtime repo), allowed check commands and a hook that runs `tooling/check.sh` before an agent finishes. They are exempt from the neutral scan; `CONTRIBUTING.md` now holds the neutral copy of the hard rules and is scanned.

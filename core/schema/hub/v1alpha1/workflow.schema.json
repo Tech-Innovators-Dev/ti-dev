@@ -25,6 +25,7 @@
       "type": "object",
       "required": [
         "trigger",
+        "access",
         "steps"
       ],
       "additionalProperties": false,
@@ -37,6 +38,9 @@
         },
         "runAs": {
           "$ref": "common.schema.json#/$defs/runAs"
+        },
+        "access": {
+          "$ref": "common.schema.json#/$defs/workflowAccess"
         },
         "steps": {
           "type": "array",

@@ -96,7 +96,7 @@ def _steps(steps):
 
 
 def check_workflow(doc):
-    """Checks a schema cannot express: unique step names and jump targets."""
+    """Checks a schema cannot express: unique step names, jump targets and approvers granted access."""
     errors = []
     top = [s for s in doc.get("spec", {}).get("steps", []) if isinstance(s, dict)]
     names = [s.get("name") for s in _steps(top)]
@@ -114,6 +114,21 @@ def check_workflow(doc):
                 errors.append(f"step {step.get('name')!r}: target {j!r} is not a top-level step")
             if j is not None and j == step.get("name"):
                 errors.append(f"step {step.get('name')!r} jumps to itself")
+    errors += _check_access(doc.get("spec", {}), top)
+    return errors
+
+
+def _check_access(spec, top):
+    """Each humanApproval approver is granted approve in spec.access, unless it is a rule: resolved at run time."""
+    access = spec.get("access") or {}
+    granted = set(access.get("approve", []))
+    errors = []
+    for step in _steps(top):
+        if step.get("type") != "humanApproval":
+            continue
+        who = step.get("approver", "")
+        if isinstance(who, str) and not who.startswith("rule:") and who not in granted:
+            errors.append(f"step {step.get('name')!r}: approver {who!r} is not in spec.access.approve")
     return errors
 
 
