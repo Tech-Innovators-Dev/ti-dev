@@ -1,5 +1,7 @@
 # Hub schemas
 
+> **Moved.** The Hub's schemas, decisions, architecture docs and default configuration are now written in the private ti-hub repo. This copy is kept for reference and no longer changes.
+
 JSON Schema 2020-12 files for the AI Hub's resources, one per kind, under `v1alpha1/`. They follow the conventions in [docs/architecture/hub/conventions.md](../../../docs/architecture/hub/conventions.md), and the Hub's middleware validates against the same files.
 
 | File | Kind | What it describes |

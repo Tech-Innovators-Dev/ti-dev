@@ -1,5 +1,7 @@
 # AI Hub architecture
 
+> **Moved.** The Hub's schemas, decisions, architecture docs and default configuration are now written in the private ti-hub repo. This copy is kept for reference and no longer changes.
+
 The AI Hub is an IT team in a box for companies with no IT staff. It connects to the tools a company already uses, turns plain-language asks into plans that people approve, and runs every action through deterministic, schema-validated code with no model in the tool path. Its main product is an MCP gateway plus a YAML workflow runtime (decision [D20](adr/d20-user-first-sessions.md)).
 
 This folder is the design record in the repository. It is written top down, following the C4 model:

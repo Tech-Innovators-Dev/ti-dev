@@ -1,5 +1,7 @@
 # Platform adapters
 
+> **Moved.** The Hub's schemas, decisions, architecture docs and default configuration are now written in the private ti-hub repo. This copy is kept for reference and no longer changes.
+
 One folder per AI platform. Each holds the conventions every catalog entry shares on that platform, so an entry's own `adapters/<platform>.md` keeps only what is specific to that entry.
 
 | Folder | Platform |

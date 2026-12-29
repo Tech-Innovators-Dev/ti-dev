@@ -4,6 +4,9 @@ All notable changes to the ti-workspace kit. The kit uses semantic versioning.
 
 ## Unreleased
 
+### Hub content moved
+- The Hub's schemas, decisions, architecture docs, catalog and adapters are now written in the private ti-hub repo. The copies here are frozen for reference; the kit stays.
+
 ### Gateway data contracts
 - The tool gateway is built into the Hub on published contracts instead of an adopted gateway product (Hub decision D21). Tool server resources now declare `spec.access` (which people may call them with their own sign-in, and whether service steps may). New schemas: Connection (a stored sign-in with a secret reference), Tool call and Tool result, each with an example in `examples/messages/`.
 - Hub decision D22: infrastructure as code, configuration as YAML in Git, content as database rows, every shape a JSON Schema. `docs/architecture/hub/data-contracts.md` maps each shape to its home and walks through a gateway call.

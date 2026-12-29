@@ -1,5 +1,7 @@
 # Catalog
 
+> **Moved.** The Hub's schemas, decisions, architecture docs and default configuration are now written in the private ti-hub repo. This copy is kept for reference and no longer changes.
+
 Reusable, versioned building blocks, kept as documentation. Every entry is an AI Hub resource, so the catalog is also the Hub's seed content. Nothing here is installed or scheduled by being in the repo; an owner installs an entry on purpose.
 
 ## Layout
