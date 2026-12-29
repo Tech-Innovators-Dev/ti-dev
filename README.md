@@ -1,5 +1,7 @@
 # ti-dev
 
+> **Moved.** The Hub's schemas, decisions, architecture docs and default configuration are now written in the private ti-hub repo. The `catalog/`, `adapters/`, `core/schema/hub/`, `examples/` and `docs/architecture/hub/` folders here are kept for reference and no longer change. The ti-workspace kit still lives here. This repo will be archived once the move is checked.
+
 Platform-neutral building blocks for AI agent work, kept as documentation. Nothing here runs or is scheduled by being in the repo.
 
 | Start here | If you want to |

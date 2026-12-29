@@ -1,5 +1,7 @@
 # Contributing
 
+> **Moved.** Hub schemas, decisions, catalog entries and adapters are now changed in the private ti-hub repo, not here. Only the ti-workspace kit still changes in this repo.
+
 This repo is documentation: entries, schemas and decision records. Changes land by pull request; nothing here is installed or scheduled live.
 
 ## Hard rules
